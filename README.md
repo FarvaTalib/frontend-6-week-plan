@@ -1,0 +1,17 @@
+# frontend-6-week-plan
+
+My notes for the 6-week Frontend Guide (30 lessons, backend engineer → frontend). One folder per day: the assignment, my write-up, and screenshots as evidence.
+
+Practice app: our team's internal web admin (React + Vite + Ant Design).
+
+## Days
+
+| Day | Date | Topic |
+|---|---|---|
+| [W1 D1](w1d1-26-nov/README.md) | 26 Nov | How the web and the browser work |
+
+## Adding a new day
+
+1. Copy `_template/` to `w<week>d<day>-<dd>-<mon>/` (for example `w1d2-27-nov/`).
+2. Fill in the assignment, write-up and evidence.
+3. Add a row to the table above.
