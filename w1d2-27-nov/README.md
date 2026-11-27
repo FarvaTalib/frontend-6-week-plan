@@ -77,13 +77,17 @@ Chrome DevTools → **Lighthouse** → Navigation, Mobile, all categories. Targe
 
 > **A 100 isn't the whole story.** Lighthouse can only test what a machine can detect (labels exist, contrast is high enough…). It can't tell whether the tab order makes sense or whether a screen reader's announcements are understandable. That's why the assignment also asks for the keyboard and VoiceOver tests.
 
-### VoiceOver (to fill in)
+### VoiceOver (skipped)
 
-**Cmd + F5** turns it on and off. Tab to a card and write down what it says.
+Not tested this time. What the markup should make it announce, still to be confirmed by ear:
 
-- Card link: …
-- Save button: …
-- After pressing Space: …
+| Focus on | Expected announcement | Comes from |
+|---|---|---|
+| Card title | "2021 Toyota Corolla, link, heading level 3" | `<h3><a>` |
+| Heart button | "Save 2021 Toyota Corolla, toggle button, not pressed" | `aria-label` + `aria-pressed="false"` |
+| After Space | "pressed" / "selected" | `aria-pressed` flips to `"true"` |
+
+To try it later: **Cmd + F5** to turn VoiceOver on, Tab through a card, **Cmd + F5** again to turn it off.
 
 ## Key ideas in plain words
 
