@@ -105,18 +105,21 @@ Try answering out loud first, then open the answer.
 
 **1. Why use a button and a label instead of a styled div?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 Because they come with behaviour and meaning built in:
 - **`<button>`** is in the tab order, fires on **Enter and Space**, can submit a form, and is announced as "button".
 - **`<label for>`** gives the input its **accessible name** (the screen reader says "Make, pop-up button"). Clicking the label also focuses or ticks the input, which makes a bigger tap target on phones.
 
 A styled `<div>` looks the same but is invisible to the keyboard and to screen readers.
+
 </details>
 
 **2. Two rules set a colour on the same element. How does the browser decide which wins?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 The **cascade**, in order:
 1. **Importance:** `!important` beats normal declarations.
@@ -126,11 +129,13 @@ The **cascade**, in order:
 Inheritance only applies if *no* rule targets the element. In DevTools → Elements → Styles, losing declarations are shown struck through.
 
 *In this page:* `a { color: var(--accent) }` loses to `.card-link { color: var(--text) }` because a class beats an element.
+
 </details>
 
 **3. What are content, padding, border and margin, and what does box-sizing border-box change?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 From the inside out:
 - **Content:** the text or image.
@@ -139,21 +144,25 @@ From the inside out:
 - **Margin:** space outside, pushing other elements away; always transparent.
 
 By default (`content-box`), `width` is the content only, so `width: 300px` + `padding: 20px` + `border: 1px` = **342 px** wide. With **`border-box`**, `width` includes padding and border, so it stays **300 px** and the content shrinks to fit. Layouts become far easier to predict, which is why most sites set it on everything.
+
 </details>
 
 **4. When do you pick Flexbox, and when Grid?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 - **Flexbox: one direction**, a row *or* a column. The items' own sizes drive the layout, and spare space is shared out. Use it for navbars, toolbars, a button row, centring something, or a card's inner layout.
 - **Grid: two directions**, rows *and* columns defined on the container, with items placed into cells. Use it for page layouts and card grids where things must line up both ways.
 
 *In this page:* the header and price row use Flexbox; the page layout and card grid use Grid. They're often nested.
+
 </details>
 
 **5. How do you make a three-column card grid collapse to one column on a phone?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 Define the columns on the container and change them in a media query:
 
@@ -167,11 +176,13 @@ Define the columns on the container and change them in a media query:
 No media query needed alternative: `grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));` fits as many 16rem+ columns as there's room for.
 
 Don't forget `<meta name="viewport" content="width=device-width, initial-scale=1">`, or phones pretend to be about 980 px wide and the media query never fires.
+
 </details>
 
 **6. Why is a `<div onclick>` worse than a `<button>`, even with `role="button"` added?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 `role="button"` only changes **what a screen reader announces**. The div still:
 - is **not focusable** (it needs `tabindex="0"`),
@@ -180,11 +191,13 @@ Don't forget `<meta name="viewport" content="width=device-width, initial-scale=1
 - has no default focus style.
 
 You'd have to rebuild all of that by hand, and it's easy to miss a piece. `<button>` gives it all for free. This is the **first rule of ARIA**.
+
 </details>
 
 **7. When do you use a visible label, aria-labelledby or aria-label?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 In order of preference:
 1. **Visible `<label for>`:** whenever there's room. Everyone sees it, and clicking it focuses the field. *Here:* every filter field.
@@ -192,11 +205,13 @@ In order of preference:
 3. **`aria-label="…"`:** only when there's **no visible text**, for example an icon-only button. *Here:* the heart buttons, "Save 2021 Toyota Corolla".
 
 Related: `aria-describedby` adds *extra* help text, not the name. *Here:* the price hint.
+
 </details>
 
 **8. A modal opens and closes. Where should focus be at each step, and which keys must work?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 - **On open:** move focus **into** the modal, to its first control or its heading.
 - **While open:** a **focus trap**. Tab and Shift+Tab cycle only inside the modal, and the page behind is inert.
@@ -204,6 +219,7 @@ Related: `aria-describedby` adds *extra* help text, not the name. *Here:* the pr
 - **Keys:** **Esc** closes it; **Tab / Shift+Tab** move within it; **Enter / Space** activate its buttons.
 
 antd's `Modal` does all of this for you, but only if you open it from a real button.
+
 </details>
 
 ## Notes and questions

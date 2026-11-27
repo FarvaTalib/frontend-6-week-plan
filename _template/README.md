@@ -22,16 +22,20 @@ Try answering out loud first, then open the answer.
 
 **1. <Question 1>**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 <Answer, tied to our app where possible.>
+
 </details>
 
 **2. <Question 2>**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 <Answer>
+
 </details>
 
 ## Notes and questions

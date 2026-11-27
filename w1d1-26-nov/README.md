@@ -244,7 +244,8 @@ Try answering out loud first, then open the answer.
 
 **1. Name the steps from typing a URL to seeing pixels, from DNS to composite.**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 1. **DNS:** turn the hostname into an IP address.
 2. **TCP + TLS:** open a connection and set up HTTPS.
@@ -257,22 +258,26 @@ Try answering out loud first, then open the answer.
 9. **Composite:** stack the layers on screen (on the GPU).
 
 *In our app:* TTFB 0.66 s, but nothing useful is painted until JS has run (LCP 3.9 s signed out).
+
 </details>
 
 **2. What are the DOM and the CSSOM, and how do they become the render tree?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 - **DOM:** the tree of elements the browser builds from HTML. JavaScript reads and changes the page through it, which is what React does.
 - **CSSOM:** the tree of style rules the browser builds from CSS.
 - **Render tree:** the browser walks the DOM and, for each *visible* node, attaches the matching CSSOM styles. Nodes that aren't shown (`<head>`, `display: none`) are left out. Layout and paint then work from the render tree.
 
 *In our app:* the Elements panel shows the DOM. Its Styles pane shows the CSSOM rules that matched the selected element.
+
 </details>
 
 **3. Why does a script tag in the head delay the page, and what do defer and async change?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 A plain `<script src>` **stops the HTML parser**. The browser must download and run it before reading any further, because the script might change the page. Until then, nothing below it is in the DOM and nothing can paint.
 
@@ -284,22 +289,26 @@ A plain `<script src>` **stops the HTML parser**. The browser must download and 
 | `type="module"` | in parallel | like `defer` | yes |
 
 *In our app:* the one script is `type="module"`, so JS never blocks. Render-blocking comes from 6 stylesheets instead.
+
 </details>
 
 **4. Two URLs differ only in port. Are they the same origin? What does the same-origin policy stop?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 **No.** Origin = **scheme + host + port**, so `http://localhost:3000` and `http://localhost:5173` are different origins.
 
 The same-origin policy stops a page's JavaScript from **reading responses** (and the DOM or storage) of another origin. The request may still be sent; the browser just hides the response from the script. A server can allow it with **CORS** headers (`Access-Control-Allow-Origin`, …).
 
 *In our app:* the API is on the same origin as the page, so it needs no CORS. The sign-in service and asset CDN are other origins, which is why every script tag has `crossorigin`.
+
 </details>
 
 **5. Where do cookies, localStorage and the HTTP cache each keep data, and which of them are sent to the server?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 | | Stored where | Sent to the server? | Who sets it |
 |---|---|---|---|
@@ -308,31 +317,37 @@ The same-origin policy stops a page's JavaScript from **reading responses** (and
 | **HTTP cache** | Browser's disk/memory cache, keyed by URL | No. It *avoids* sending requests (or revalidates them) | Server, via `Cache-Control` / `ETag` |
 
 *In our app:* signed out, the only cookies are Google's. Signed in, the app keeps session cookies plus theme settings and the Redux state (`persist:root`) in localStorage. The cache took a reload from 3.8 MB down to 182 kB.
+
 </details>
 
 **6. Your app's index.html has an empty `<div id="root">`. Which rendering mode is that, and what does the user see before the bundle runs?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 **CSR, client-side rendering.** The server sends an empty shell, and JavaScript builds the page in the browser.
 
 Before the bundle runs, the user sees a **blank page**. In our app it's deliberately blank: a `<style>` hides `<html>` until our JS sets `visibility: visible`. That lasts about 3.9 s signed out and about 7 s signed in, on a cold load.
+
 </details>
 
 **7. What is hydration, and what goes wrong on a hydration mismatch?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 **Hydration** applies to **SSR**: the server already sent finished HTML, then the browser downloads the same React code. Instead of rebuilding the DOM, React **walks the existing HTML and attaches event handlers and state** to it. Until that finishes, the page looks ready but clicks do nothing.
 
 A **hydration mismatch** is when the browser's first render differs from the server's HTML, for example from dates or time zones, `Math.random()`, or `typeof window` checks. React warns and **throws away and re-renders** that part, which is slower and can make the page flicker.
 
 *Our app doesn't hydrate:* it's CSR, so there's no server HTML to attach to.
+
 </details>
 
 **8. Why would a public car listings site pick SSR or SSG while an internal admin tool is fine with CSR?**
 
-<details><summary>Answer</summary>
+<details markdown="1">
+<summary markdown="span">Answer</summary>
 
 **Public listings site → SSR/SSG:**
 - **SEO:** search engines and link previews need real content in the HTML, not an empty `#root`.
@@ -345,6 +360,7 @@ A **hydration mismatch** is when the browser's first render differs from the ser
 - It's simpler: just static files plus a JSON API from Rails, with no Node server to run.
 
 *In our app:* the 3.9–7 s blank start is the CSR price. For an internal tool it's tolerable, and HTTP/2 on the asset CDN would cut most of it.
+
 </details>
 
 ## Notes and questions
