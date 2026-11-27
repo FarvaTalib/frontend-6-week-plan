@@ -6,6 +6,8 @@ A static car listings page: semantic header and main, a labelled filter form, a 
 
 ## The page
 
+**Live page: <https://farvatalib.github.io/frontend-6-week-plan/w1d2-27-nov/site/>** (served by GitHub Pages)
+
 The code is in [`site/`](site/): [`index.html`](site/index.html), [`styles.css`](site/styles.css) and [`car.svg`](site/car.svg). It has no framework and no build step. The only JavaScript is 6 lines that toggle the save buttons.
 
 To open it, serve the folder and visit `http://127.0.0.1:8765/w1d2-27-nov/site/`:

@@ -6,10 +6,12 @@ Practice app: our team's internal web admin (React + Vite + Ant Design).
 
 ## Days
 
-| Day | Date | Topic |
-|---|---|---|
-| [W1 D1](w1d1-26-nov/README.md) | 26 Nov | How the web and the browser work |
-| [W1 D2](w1d2-27-nov/README.md) | 27 Nov | HTML and CSS: a car listings page |
+| Day | Date | Topic | Live page |
+|---|---|---|---|
+| [W1 D1](w1d1-26-nov/README.md) | 26 Nov | How the web and the browser work | |
+| [W1 D2](w1d2-27-nov/README.md) | 27 Nov | HTML and CSS: a car listings page | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1d2-27-nov/site/) |
+
+Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 
 ## Adding a new day
 
