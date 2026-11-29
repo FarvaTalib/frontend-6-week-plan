@@ -15,6 +15,7 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W1 D3](w1d3-29-nov/README.md) | 29 Nov | JS core and data: snippets, debounce, Ruby ports | |
 | [W1 D4](w1d4-29-nov/README.md) | 29 Nov | The DOM and events: filter, favourites, infinite scroll | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1d4-29-nov/site/) |
 | [W1 D5](w1d5-29-nov/README.md) | 29 Nov | Async, the event loop, tooling: fetch, chunking, Vite | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1d5-29-nov/site/) |
+| [W1 checkpoint](w1-checkpoint/README.md) | 29 Nov | Car search page (practical) + Week 1 test answers | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1-checkpoint/site/) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 

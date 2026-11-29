@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car search · CarFinder</title>
+  <meta name="description" content="Search used cars by make, sort by price and save your favourites.">
+  <link rel="icon" href="car.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to results</a>
+
+  <header class="site-header">
+    <p class="logo">CarFinder</p>
+    <p class="saved">Saved: <span id="saved-count">0</span></p>
+  </header>
+
+  <main>
+    <h1>Car search</h1>
+
+    <form id="search" class="search" role="search" action="#">
+      <div class="field">
+        <label for="make">Make</label>
+        <input id="make" name="make" type="search" list="makes" autocomplete="off" placeholder="e.g. Toyota" aria-describedby="make-hint">
+        <datalist id="makes"></datalist>
+        <p id="make-hint" class="hint">Results update as you type.</p>
+      </div>
+
+      <div class="field">
+        <label for="sort">Sort by price</label>
+        <select id="sort" name="sort">
+          <option value="asc">Low to high</option>
+          <option value="desc">High to low</option>
+        </select>
+      </div>
+    </form>
+
+    <section id="results" aria-labelledby="results-heading" tabindex="-1">
+      <h2 id="results-heading" class="visually-hidden">Results</h2>
+      <p id="status" role="status" class="status">Loading cars…</p>
+      <button type="button" id="retry" class="retry" hidden>Try again</button>
+      <ul id="cards" class="cards"></ul>
+    </section>
+  </main>
+
+  <template id="card-template">
+    <li>
+      <article class="card">
+        <img src="car.svg" alt="" width="320" height="180">
+        <div class="card-body">
+          <h3 class="title"></h3>
+          <p class="meta"></p>
+          <p class="price"></p>
+        </div>
+        <button type="button" class="favourite" aria-pressed="false">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+        </button>
+      </article>
+    </li>
+  </template>
+</body>
+</html>
