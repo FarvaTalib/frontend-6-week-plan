@@ -1,0 +1,22 @@
+.admin {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.listings {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.listing {
+  padding: 1rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 0.5rem;
+}
+
+.title {
+  margin: 0 0 0.25rem;
+}

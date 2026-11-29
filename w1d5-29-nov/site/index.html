@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Used cars for sale · CarFinder</title>
+  <meta name="description" content="Browse used cars for sale in the UAE. Filter by make, price and body type.">
+  <link rel="icon" href="car.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to results</a>
+
+  <header class="site-header">
+    <a class="logo" href="#">CarFinder</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#" aria-current="page">Buy</a></li>
+        <li><a href="freeze.html">Freeze demo</a></li>
+        <li><a href="#">Saved cars <span class="saved-count">(0)</span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Used cars for sale</h1>
+
+    <div class="layout">
+      <section class="filters" aria-labelledby="filters-heading">
+        <h2 id="filters-heading">Filters</h2>
+
+        <form id="filters" action="#" method="get">
+          <div class="field">
+            <label for="make">Make</label>
+            <select id="make" name="make">
+              <option value="">Any make</option>
+              <option>Honda</option>
+              <option>Hyundai</option>
+              <option>Kia</option>
+              <option>Mazda</option>
+              <option>Nissan</option>
+              <option>Toyota</option>
+            </select>
+          </div>
+
+          <fieldset>
+            <legend>Price (AED)</legend>
+            <div class="price-range">
+              <div class="field">
+                <label for="price-min">Min</label>
+                <input id="price-min" name="price_min" type="number" inputmode="numeric" min="0" step="1000" placeholder="0">
+              </div>
+              <div class="field">
+                <label for="price-max">Max</label>
+                <input id="price-max" name="price_max" type="number" inputmode="numeric" min="0" step="1000" placeholder="200,000" aria-describedby="price-hint">
+              </div>
+            </div>
+            <p id="price-hint" class="hint">Leave empty for no limit.</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Body type</legend>
+            <div class="checkbox"><input id="body-sedan" name="body" type="checkbox" value="Sedan"><label for="body-sedan">Sedan</label></div>
+            <div class="checkbox"><input id="body-suv" name="body" type="checkbox" value="SUV"><label for="body-suv">SUV</label></div>
+            <div class="checkbox"><input id="body-hatchback" name="body" type="checkbox" value="Hatchback"><label for="body-hatchback">Hatchback</label></div>
+          </fieldset>
+
+          <div class="checkbox"><input id="saved-only" name="saved_only" type="checkbox"><label for="saved-only">Saved cars only</label></div>
+
+          <div class="field">
+            <label for="sort">Sort by</label>
+            <select id="sort" name="sort">
+              <option value="newest">Newest first</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="mileage">Lowest mileage</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="button-primary">Show results</button>
+            <button type="reset" class="button-secondary">Clear filters</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="results" class="results" aria-labelledby="results-heading" tabindex="-1">
+        <h2 id="results-heading">Results</h2>
+        <p role="status" class="result-count">Loading cars…</p>
+        <button type="button" id="retry" class="button-secondary" hidden>Try again</button>
+
+        <ul class="card-grid"></ul>
+        <p id="load-more" class="load-more"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>CarFinder is a practice page for a frontend course. The listings are made up.</p>
+  </footer>
+
+  <template id="card-template">
+    <li>
+      <article class="card">
+        <img src="car.svg" alt="" width="320" height="180">
+        <h3><a href="#" class="card-link"></a></h3>
+        <dl class="specs">
+          <div><dt>Mileage</dt><dd class="km"></dd></div>
+          <div><dt>Body</dt><dd class="body"></dd></div>
+          <div><dt>Location</dt><dd class="location"></dd></div>
+        </dl>
+        <p class="price"></p>
+        <button type="button" class="favourite" aria-pressed="false">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+        </button>
+      </article>
+    </li>
+  </template>
+</body>
+</html>

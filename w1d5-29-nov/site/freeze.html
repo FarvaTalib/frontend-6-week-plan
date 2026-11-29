@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freeze vs. chunking · CarFinder</title>
+  <link rel="icon" href="car.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --text: #1a1a1a;
+      --muted: #555555;
+      --border: #d0d5dd;
+      --surface: #ffffff;
+      --background: #f5f7fa;
+      --accent: #0b57d0;
+      --bad: #c5221f;
+      --good: #137333;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font: 1rem/1.5 system-ui, sans-serif;
+      color: var(--text);
+      background: var(--background);
+    }
+    main { max-width: 44rem; margin: 0 auto; }
+    .panel {
+      margin: 1rem 0;
+      padding: 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+    }
+    .track {
+      position: relative;
+      height: 2.5rem;
+      overflow: hidden;
+      background: var(--background);
+      border-radius: 0.5rem;
+    }
+    .car {
+      position: absolute;
+      top: 0.25rem;
+      left: 0;
+      width: 3.5rem;
+      height: 2rem;
+    }
+    .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    button {
+      min-height: 2.75rem;
+      padding: 0.5rem 1rem;
+      font: inherit;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .freeze { border-color: var(--bad); color: var(--bad); }
+    .chunk { border-color: var(--good); color: var(--good); }
+    .clicks { border-color: var(--accent); color: var(--accent); }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .hint { color: var(--muted); font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="./">← Back to listings</a></p>
+    <h1>Freeze vs. chunking</h1>
+    <p>Both buttons do about 3 seconds of number crunching. Watch the car and try clicking "Click me" while each one runs.</p>
+
+    <div class="panel">
+      <div class="track" aria-hidden="true">
+        <img class="car" src="car.svg" alt="">
+      </div>
+      <p class="hint">The car is moved by JavaScript every frame, so it stops whenever the main thread is busy.</p>
+    </div>
+
+    <div class="panel buttons">
+      <button type="button" class="freeze" data-mode="freeze">Freeze: one 3 s loop</button>
+      <button type="button" class="chunk" data-mode="chunk">Chunked: 3 s in small slices</button>
+      <button type="button" class="clicks">Click me (<span id="click-count">0</span>)</button>
+    </div>
+
+    <div class="panel">
+      <dl>
+        <dt>Last run</dt><dd id="mode">–</dd>
+        <dt>Total time</dt><dd id="total">–</dd>
+        <dt>Longest frozen gap</dt><dd id="gap">–</dd>
+        <dt>Clicks handled while working</dt><dd id="clicks-during">–</dd>
+        <dt>Clicks handled late, after the work</dt><dd id="clicks-late">–</dd>
+      </dl>
+      <p role="status" id="status" class="hint">Idle.</p>
+    </div>
+  </main>
+
+  <script>
+    const WORK_MS = 3000;
+    const SLICE_MS = 10;
+
+    const car = document.querySelector(".car");
+    const track = document.querySelector(".track");
+    const statusEl = document.querySelector("#status");
+    const clickCount = document.querySelector("#click-count");
+
+    let clicks = 0;
+    let running = false;
+    let working = false;
+    let clicksDuring = 0;
+    let clicksLate = 0;
+    let lastFrame = performance.now();
+    let longestGap = 0;
+
+    function animate(now) {
+      longestGap = Math.max(longestGap, now - lastFrame);
+      lastFrame = now;
+      const width = track.clientWidth - car.clientWidth;
+      const x = ((now / 4) % (width * 2));
+      car.style.transform = `translateX(${x > width ? width * 2 - x : x}px)`;
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    // Pretend work: one "unit" is a little bit of maths.
+    function doUnit() {
+      let total = 0;
+      for (let i = 0; i < 20000; i++) total += Math.sqrt(i);
+      return total;
+    }
+
+    // Everything in one go: the call stack never empties for 3 seconds.
+    function runFrozen() {
+      const end = performance.now() + WORK_MS;
+      while (performance.now() < end) doUnit();
+    }
+
+    // Same amount of work, but give the browser a turn every 10 ms.
+    async function runChunked() {
+      const end = performance.now() + WORK_MS;
+      while (performance.now() < end) {
+        const sliceEnd = performance.now() + SLICE_MS;
+        while (performance.now() < sliceEnd) doUnit();
+        await new Promise((resolve) => setTimeout(resolve));
+      }
+    }
+
+    async function run(mode) {
+      if (running) return;
+      running = true;
+      clicksDuring = 0;
+      clicksLate = 0;
+      longestGap = 0;
+      statusEl.textContent = `Running ${mode}…`;
+
+      // Let the status text paint before the work starts.
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+
+      const start = performance.now();
+      working = true;
+      if (mode === "freeze") runFrozen();
+      else await runChunked();
+      working = false;
+      const total = performance.now() - start;
+
+      // Clicks made during a freeze are queued as tasks; let them run before reporting.
+      setTimeout(() => {
+        document.querySelector("#mode").textContent = mode === "freeze" ? "Freeze" : "Chunked";
+        document.querySelector("#total").textContent = `${(total / 1000).toFixed(2)} s`;
+        document.querySelector("#gap").textContent = `${Math.round(longestGap)} ms`;
+        document.querySelector("#clicks-during").textContent = String(clicksDuring);
+        document.querySelector("#clicks-late").textContent = String(clicksLate);
+        statusEl.textContent = "Idle.";
+        running = false;
+      }, 50);
+    }
+
+    document.querySelector(".buttons").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.classList.contains("clicks")) {
+        clicks++;
+        if (working) clicksDuring++;
+        else if (running) clicksLate++;
+        clickCount.textContent = String(clicks);
+        return;
+      }
+      run(button.dataset.mode);
+    });
+  </script>
+</body>
+</html>

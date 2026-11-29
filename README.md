@@ -4,6 +4,8 @@ My notes for the 6-week Frontend Guide (30 lessons, backend engineer → fronten
 
 Practice app: our team's internal web admin (React + Vite + Ant Design).
 
+Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started on Day 5 and built on through the course.
+
 ## Days
 
 | Day | Date | Topic | Live page |
@@ -12,6 +14,7 @@ Practice app: our team's internal web admin (React + Vite + Ant Design).
 | [W1 D2](w1d2-27-nov/README.md) | 27 Nov | HTML and CSS: a car listings page | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1d2-27-nov/site/) |
 | [W1 D3](w1d3-29-nov/README.md) | 29 Nov | JS core and data: snippets, debounce, Ruby ports | |
 | [W1 D4](w1d4-29-nov/README.md) | 29 Nov | The DOM and events: filter, favourites, infinite scroll | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1d4-29-nov/site/) |
+| [W1 D5](w1d5-29-nov/README.md) | 29 Nov | Async, the event loop, tooling: fetch, chunking, Vite | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1d5-29-nov/site/) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 
