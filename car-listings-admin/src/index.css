@@ -5,6 +5,12 @@
   background: #f5f7fa;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
 }

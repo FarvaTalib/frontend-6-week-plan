@@ -1,27 +1,36 @@
+import { useState } from 'react'
 import './App.css'
+import { cars } from './data/cars.js'
+import CarList from './components/CarList.jsx'
+import KeyDemo from './components/KeyDemo.jsx'
+import MakeFilter from './components/MakeFilter.jsx'
+import Panel from './components/Panel.jsx'
 
-const cars = [
-  { id: 1, make: 'Toyota', model: 'Corolla', year: 2021, price: 54000 },
-  { id: 2, make: 'Nissan', model: 'Patrol', year: 2020, price: 165000 },
-  { id: 3, make: 'Kia', model: 'Picanto', year: 2022, price: 36500 },
-]
-
-const Title = ({ car }) => <h2 className="title">{car.make}</h2>
+const makes = [...new Set(cars.map((car) => car.make))].toSorted()
 
 function App() {
+  const [make, setMake] = useState('')
+  const visibleCars = make ? cars.filter((car) => car.make === make) : cars
+
   return (
     <main className="admin">
       <h1>Car Listings Admin</h1>
-      <ul className="listings">
-        {cars.map((car) => (
-          <li key={car.id} className="listing">
-            <Title car={car} />
-            <p>
-              {car.year} {car.model} · AED {car.price.toLocaleString('en-US')}
-            </p>
-          </li>
-        ))}
-      </ul>
+
+      <Panel title="Filters">
+        <MakeFilter makes={makes} value={make} onChange={setMake} />
+        <p role="status">
+          {visibleCars.length} {visibleCars.length === 1 ? 'car' : 'cars'}
+          {make && ` from ${make}`}
+        </p>
+      </Panel>
+
+      <Panel title="Listings">
+        <CarList cars={visibleCars} />
+      </Panel>
+
+      <Panel title="Why keys matter">
+        <KeyDemo />
+      </Panel>
     </main>
   )
 }

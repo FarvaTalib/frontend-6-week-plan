@@ -1,22 +1,102 @@
 .admin {
-  max-width: 48rem;
+  max-width: 64rem;
   margin: 0 auto;
   padding: 1.5rem;
 }
 
-.listings {
+.panel {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 0.5rem;
+}
+
+.panel__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+.field {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+select,
+input,
+button {
+  font: inherit;
+  padding: 0.375rem 0.5rem;
+}
+
+.car-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
   gap: 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.listing {
+.car-card {
+  height: 100%;
   padding: 1rem;
   border: 1px solid #d0d5dd;
   border-radius: 0.5rem;
 }
 
-.title {
-  margin: 0 0 0.25rem;
+.car-card__title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.car-card__specs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.125rem 0.75rem;
+  margin: 0 0 0.5rem;
+  color: #555;
+}
+
+.car-card__specs dd {
+  margin: 0;
+}
+
+.car-card__price {
+  margin: 0;
+  font-weight: 700;
+}
+
+.empty {
+  color: #555;
+}
+
+.key-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+
+.key-demo h3 {
+  font-size: 1rem;
+}
+
+.key-demo ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
