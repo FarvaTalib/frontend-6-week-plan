@@ -1,16 +1,17 @@
-# React + Vite
+# car-listings-admin
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The course app: Vite + React 19, linted with oxlint. Started on Week 1, Day 5 and built on day by day.
 
-Currently, two official plugins are available:
+```bash
+yarn install
+yarn dev      # http://localhost:5173
+yarn lint
+yarn build
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Where the data comes from (since Week 2, Day 3)
 
-## React Compiler
+The app loads cars through one axios instance in [`src/api/client.js`](src/api/client.js):
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- **`VITE_API_URL` set** (for example `http://localhost:4000` in `.env.development`; copy [`.env.example`](.env.example)): it calls the Rails API in [`../cars-api`](../cars-api/).
+- **`VITE_API_URL` empty** (the GitHub Pages builds): an in-browser mock adapter ([`src/api/mockAdapter.js`](src/api/mockAdapter.js)) answers with the same JSON, so the published page still works. Add `?delay=3` or `?fail` to the page address to see the loading and error states.

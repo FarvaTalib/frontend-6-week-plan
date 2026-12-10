@@ -212,3 +212,49 @@ button {
 .state-lab__list {
   min-height: 3rem;
 }
+
+.notice {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: #f2f4f7;
+  border-radius: 0.5rem;
+}
+
+.panel .notice {
+  margin: 0;
+}
+
+.notice--error {
+  background: #fdecea;
+  color: #8a1c1a;
+}
+
+.notice--error p {
+  margin: 0 0 0.5rem;
+}
+
+.is-refreshing {
+  opacity: 0.6;
+}
+
+.effect-lab {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.effect-lab h3 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.race {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+}
+
+.race dd {
+  margin: 0;
+  font-weight: 700;
+}

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { describeError } from '../api/client.js'
 
 const BODIES = ['Sedan', 'SUV', 'Hatchback', 'Coupe', 'Pickup']
 const LOCATIONS = ['Abu Dhabi', 'Ajman', 'Dubai', 'Fujairah', 'Ras Al Khaimah', 'Sharjah', 'Umm Al Quwain']
@@ -28,6 +29,7 @@ function AddCarForm({ makes, onAdd }) {
   const [values, setValues] = useState(EMPTY)
   const [submitted, setSubmitted] = useState(false)
   const [message, setMessage] = useState('')
+  const [saving, setSaving] = useState(false)
   const inputRefs = useRef({})
 
   const errors = validate(values)
@@ -38,7 +40,7 @@ function AddCarForm({ makes, onAdd }) {
     setValues((current) => ({ ...current, [name]: value }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const firstInvalid = FIELD_ORDER.find((name) => errors[name])
 
@@ -57,11 +59,19 @@ function AddCarForm({ makes, onAdd }) {
       price: Number(values.price),
       km: Number(values.km),
     }
-    onAdd(car)
-    setValues(EMPTY)
-    setSubmitted(false)
-    setMessage(`Added ${car.title}.`)
-    inputRefs.current.title.focus()
+    setSaving(true)
+    setMessage('Saving…')
+    try {
+      await onAdd(car)
+      setValues(EMPTY)
+      setSubmitted(false)
+      setMessage(`Added ${car.title}.`)
+      inputRefs.current.title.focus()
+    } catch (err) {
+      setMessage(`Could not save. ${describeError(err)}`)
+    } finally {
+      setSaving(false)
+    }
   }
 
   function fieldProps(name) {
@@ -134,7 +144,9 @@ function AddCarForm({ makes, onAdd }) {
         {error('km')}
       </div>
       <div className="add-car__actions">
-        <button type="submit">Add car</button>
+        <button type="submit" disabled={saving}>
+          Add car
+        </button>
         <p role="status">{message}</p>
       </div>
     </form>

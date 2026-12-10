@@ -4,7 +4,7 @@ My notes for the 6-week Frontend Guide (30 lessons, backend engineer → fronten
 
 Practice app: our team's internal web admin (React + Vite + Ant Design).
 
-Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started on Day 5 and built on through the course.
+Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started on Day 5 and built on through the course. Its API: [`cars-api/`](cars-api/) (Rails 8.1, API-only), added on Week 2, Day 3.
 
 ## Days
 
@@ -18,6 +18,7 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W1 checkpoint](w1-checkpoint/README.md) | 29 Nov | Car search page (practical) + Week 1 test answers | [Open](https://farvatalib.github.io/frontend-6-week-plan/w1-checkpoint/site/) |
 | [W2 D1](w2d1-09-dec/README.md) | 9 Dec | Components, JSX, props: CarCard, CarList, make filter, keys | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d1-09-dec/site/) |
 | [W2 D2](w2d2-10-dec/README.md) | 10 Dec | State and immutability: favourites, sort, Add car form, state lab | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d2-10-dec/site/) |
+| [W2 D3](w2d3-10-dec/README.md) | 10 Dec | Effects and fetching: Rails cars API, axios, four list states, race lab | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d3-10-dec/site/) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 
