@@ -97,6 +97,118 @@ button {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.5rem;
+}
+
+.admin__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+}
+
+.saved-count {
+  margin: 0;
+  font-weight: 700;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.car-card {
+  position: relative;
+}
+
+.car-card__title {
+  padding-right: 2.75rem;
+}
+
+.favourite {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.favourite path {
+  fill: none;
+  stroke: #555;
+  stroke-width: 2;
+}
+
+.favourite[aria-pressed='true'] path {
+  fill: #c5221f;
+  stroke: #c5221f;
+}
+
+:focus-visible {
+  outline: 3px solid #e37400;
+  outline-offset: 2px;
+}
+
+.add-car {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.add-car__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.add-car__field--wide,
+.add-car__actions {
+  grid-column: 1 / -1;
+}
+
+.add-car__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.add-car__actions p {
+  margin: 0;
+}
+
+[aria-invalid='true'] {
+  border: 2px solid #c5221f;
+}
+
+.error {
+  margin: 0;
+  color: #c5221f;
+  font-size: 0.875rem;
+}
+
+.state-lab {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.state-lab h3 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.state-lab__list {
+  min-height: 3rem;
 }

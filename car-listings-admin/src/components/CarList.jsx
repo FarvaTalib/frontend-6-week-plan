@@ -1,6 +1,6 @@
 import CarCard from './CarCard.jsx'
 
-function CarList({ cars }) {
+function CarList({ cars, favouriteIds, onToggleFavourite }) {
   if (cars.length === 0) {
     return <p className="empty">No cars match this make.</p>
   }
@@ -9,7 +9,11 @@ function CarList({ cars }) {
     <ul className="car-list">
       {cars.map((car) => (
         <li key={car.id}>
-          <CarCard car={car} />
+          <CarCard
+            car={car}
+            isFavourite={favouriteIds.includes(car.id)}
+            onToggleFavourite={onToggleFavourite}
+          />
         </li>
       ))}
     </ul>
