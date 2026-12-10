@@ -31,3 +31,8 @@ React Router 6 (`createBrowserRouter` in [`src/main.jsx`](src/main.jsx)):
 | anything else | Page not found |
 
 The GitHub Pages builds are made with `--base /frontend-6-week-plan/<day>/site/`, and the router's `basename` follows Vite's `BASE_URL`. GitHub Pages has no history fallback, so the repo's root [`404.html`](../404.html) sends deep links back to the app as `?redirect=…`, and a small script in [`index.html`](index.html) restores the real URL before React starts.
+
+## Shared state and hooks (since Week 2, Day 5)
+
+- `<LocaleProvider>` (EN/AR, `t()`, `Intl` formatting, `dir="rtl"`) and `<CurrentUserProvider>` (demo admin and viewer) wrap the router in [`src/main.jsx`](src/main.jsx). Read them with `useLocale()` and `useCurrentUser()`.
+- [`src/hooks/`](src/hooks/): `useFetch(path, params)` (a reducer plus AbortController), `useDebounce(value, delay)`, `useDocumentTitle(title)`.

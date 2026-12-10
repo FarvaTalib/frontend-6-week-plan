@@ -1,25 +1,27 @@
 import { Link } from 'react-router-dom'
-import { formatAed, formatKm } from '../format.js'
+import { useLocale } from '../hooks/useLocale.js'
 
 function CarCard({ car, isFavourite, onToggleFavourite }) {
+  const { t, formatPrice, formatKm } = useLocale()
+
   return (
     <article className="car-card">
       <h3 className="car-card__title">
         <Link to={`/cars/${car.id}`}>{car.title}</Link>
       </h3>
       <dl className="car-card__specs">
-        <dt>Mileage</dt>
+        <dt>{t('car.mileage')}</dt>
         <dd>{formatKm(car.km)}</dd>
-        <dt>Body</dt>
+        <dt>{t('car.body')}</dt>
         <dd>{car.body}</dd>
-        <dt>Location</dt>
+        <dt>{t('car.location')}</dt>
         <dd>{car.location}</dd>
       </dl>
-      <p className="car-card__price">{formatAed(car.price)}</p>
+      <p className="car-card__price">{formatPrice(car.price)}</p>
       <button
         type="button"
         className="favourite"
-        aria-label={`Save ${car.title}`}
+        aria-label={t('car.saveLabel', { title: car.title })}
         aria-pressed={isFavourite}
         onClick={() => onToggleFavourite(car.id)}
       >

@@ -1,50 +1,28 @@
-import axios from 'axios'
-import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { fetchCar, updateCar } from '../api/cars.js'
+import { updateCar } from '../api/cars.js'
 import { describeError } from '../api/client.js'
 import { toFormValues } from '../carSchema.js'
 import CarForm from '../components/CarForm.jsx'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useFetch } from '../hooks/useFetch.js'
+import { useLocale } from '../hooks/useLocale.js'
 
 function EditCarPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { t } = useLocale()
+  const { status, data: car, error, retry } = useFetch(`/cars/${id}`)
+  const notFound = status === 'error' && error.response?.status === 404
 
-  const [attempt, setAttempt] = useState(0)
-  const [status, setStatus] = useState('loading')
-  const [error, setError] = useState('')
-  const [car, setCar] = useState(null)
+  useDocumentTitle(t('form.editTitle', { title: status === 'success' ? car.title : t('car.fallbackTitle') }))
 
-  useEffect(() => {
-    const controller = new AbortController()
+  if (status === 'loading') return <p className="notice">{t('car.loading')}</p>
 
-    async function load() {
-      setStatus('loading')
-      try {
-        setCar(await fetchCar(id, { signal: controller.signal }))
-        setStatus('success')
-      } catch (err) {
-        if (axios.isCancel(err)) return
-        setError(describeError(err))
-        setStatus(err.response?.status === 404 ? 'not-found' : 'error')
-      }
-    }
-
-    load()
-    return () => controller.abort()
-  }, [id, attempt])
-
-  useEffect(() => {
-    document.title = `Edit ${car ? car.title : 'car'} · Car Listings Admin`
-  }, [car])
-
-  if (status === 'loading') return <p className="notice">Loading car…</p>
-
-  if (status === 'not-found') {
+  if (notFound) {
     return (
       <>
-        <h1>Car not found</h1>
-        <Link to="/cars">Back to all cars</Link>
+        <h1>{t('car.notFound')}</h1>
+        <Link to="/cars">{t('car.backToAll')}</Link>
       </>
     )
   }
@@ -52,11 +30,11 @@ function EditCarPage() {
   if (status === 'error') {
     return (
       <>
-        <h1>Edit car</h1>
+        <h1>{t('form.editTitle', { title: t('car.fallbackTitle') })}</h1>
         <div className="notice notice--error" role="alert">
-          <p>{error}</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-            Try again
+          <p>{describeError(error, t)}</p>
+          <button type="button" onClick={retry}>
+            {t('common.tryAgain')}
           </button>
         </div>
       </>
@@ -65,13 +43,14 @@ function EditCarPage() {
 
   return (
     <>
-      <h1>Edit {car.title}</h1>
+      <h1>{t('form.editTitle', { title: car.title })}</h1>
       <CarForm
+        key={car.id}
         initialValues={toFormValues(car)}
-        submitLabel="Save changes"
+        submitLabel={t('form.saveChanges')}
         cancelTo={`/cars/${id}`}
         onSubmit={(values) => updateCar(id, values)}
-        onSaved={(saved) => navigate(`/cars/${saved.id}`, { state: { flash: 'Car updated.' } })}
+        onSaved={(saved) => navigate(`/cars/${saved.id}`, { state: { flash: t('car.updated') } })}
       />
     </>
   )

@@ -126,13 +126,13 @@ button {
 }
 
 .car-card__title {
-  padding-right: 2.75rem;
+  padding-inline-end: 2.75rem;
 }
 
 .favourite {
   position: absolute;
   top: 0.5rem;
-  right: 0.5rem;
+  inset-inline-end: 0.5rem;
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -324,4 +324,21 @@ button {
   border: 1px solid #767676;
   border-radius: 0.25rem;
   background: #efefef;
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.hook-demo {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+[dir='rtl'] .admin {
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
 }

@@ -1,16 +1,16 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useLocale } from '../hooks/useLocale.js'
 
 function NotFoundPage() {
-  useEffect(() => {
-    document.title = 'Page not found · Car Listings Admin'
-  }, [])
+  const { t } = useLocale()
+  useDocumentTitle(t('notFound.title'))
 
   return (
     <>
-      <h1>Page not found</h1>
-      <p>Nothing lives at this address.</p>
-      <Link to="/cars">Go to all cars</Link>
+      <h1>{t('notFound.title')}</h1>
+      <p>{t('notFound.body')}</p>
+      <Link to="/cars">{t('notFound.link')}</Link>
     </>
   )
 }

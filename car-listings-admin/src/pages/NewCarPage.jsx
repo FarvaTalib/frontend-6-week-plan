@@ -1,25 +1,24 @@
-import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createCar } from '../api/cars.js'
 import { EMPTY_CAR } from '../carSchema.js'
 import CarForm from '../components/CarForm.jsx'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useLocale } from '../hooks/useLocale.js'
 
 function NewCarPage() {
   const navigate = useNavigate()
-
-  useEffect(() => {
-    document.title = 'Add a car · Car Listings Admin'
-  }, [])
+  const { t } = useLocale()
+  useDocumentTitle(t('form.addTitle'))
 
   return (
     <>
-      <h1>Add a car</h1>
+      <h1>{t('form.addTitle')}</h1>
       <CarForm
         initialValues={EMPTY_CAR}
-        submitLabel="Add car"
+        submitLabel={t('form.add')}
         cancelTo="/cars"
         onSubmit={createCar}
-        onSaved={(car) => navigate(`/cars/${car.id}`, { state: { flash: `Added ${car.title}.` } })}
+        onSaved={(car) => navigate(`/cars/${car.id}`, { state: { flash: t('car.added', { title: car.title }) } })}
       />
     </>
   )

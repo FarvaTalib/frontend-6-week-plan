@@ -3,40 +3,29 @@ import { number, object, string } from 'yup'
 export const BODIES = ['Sedan', 'SUV', 'Hatchback', 'Coupe', 'Pickup']
 export const LOCATIONS = ['Abu Dhabi', 'Ajman', 'Dubai', 'Fujairah', 'Ras Al Khaimah', 'Sharjah', 'Umm Al Quwain']
 
-export const FIELD_LABELS = {
-  title: 'Title',
-  make: 'Make',
-  body: 'Body',
-  location: 'Location',
-  price: 'Price',
-  km: 'Mileage',
-  vin: 'VIN',
-}
-
-export const FIELD_ORDER = Object.keys(FIELD_LABELS)
+export const FIELD_ORDER = ['title', 'make', 'body', 'location', 'price', 'km', 'vin']
 
 export const EMPTY_CAR = Object.fromEntries(FIELD_ORDER.map((name) => [name, '']))
 
-const PRICE_MESSAGE = 'Enter a whole price of at least AED 1,000.'
-const KM_MESSAGE = 'Enter the mileage as a whole number, 0 or more.'
+const RAILS_MESSAGES = { 'has already been taken': 'error.taken' }
 
 export const carSchema = object({
-  title: string().trim().min(3, 'Enter a title of at least 3 characters.').required('Enter a title of at least 3 characters.'),
-  make: string().trim().required('Enter the make.'),
-  body: string().oneOf(BODIES, 'Choose a body type.').required('Choose a body type.'),
-  location: string().oneOf(LOCATIONS, 'Choose a location.').required('Choose a location.'),
-  price: number().typeError(PRICE_MESSAGE).integer(PRICE_MESSAGE).min(1000, PRICE_MESSAGE).required(PRICE_MESSAGE),
-  km: number().typeError(KM_MESSAGE).integer(KM_MESSAGE).min(0, KM_MESSAGE).required(KM_MESSAGE),
+  title: string().trim().min(3, 'error.title').required('error.title'),
+  make: string().trim().required('error.make'),
+  body: string().oneOf(BODIES, 'error.body').required('error.body'),
+  location: string().oneOf(LOCATIONS, 'error.location').required('error.location'),
+  price: number().typeError('error.price').integer('error.price').min(1000, 'error.price').required('error.price'),
+  km: number().typeError('error.km').integer('error.km').min(0, 'error.km').required('error.km'),
   vin: string()
     .trim()
     .uppercase()
-    .matches(/^[A-HJ-NPR-Z0-9]{17}$/, 'Enter the 17-character VIN (letters and digits, no I, O or Q).')
-    .required('Enter the VIN.'),
+    .matches(/^[A-HJ-NPR-Z0-9]{17}$/, 'error.vin')
+    .required('error.vinRequired'),
 })
 
 export function railsErrorsToFormik(errors) {
   return Object.fromEntries(
-    Object.entries(errors).map(([field, messages]) => [field, `${FIELD_LABELS[field] ?? field} ${messages.join(' and ')}.`]),
+    Object.entries(errors).map(([field, messages]) => [field, RAILS_MESSAGES[messages[0]] ?? `${field} ${messages.join(' and ')}.`]),
   )
 }
 

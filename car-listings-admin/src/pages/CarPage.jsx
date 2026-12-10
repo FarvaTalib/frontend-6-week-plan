@@ -1,57 +1,36 @@
-import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
-import { fetchCar } from '../api/cars.js'
 import { describeError } from '../api/client.js'
-import { formatAed, formatKm } from '../format.js'
+import { useCurrentUser } from '../hooks/useCurrentUser.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useFetch } from '../hooks/useFetch.js'
+import { useLocale } from '../hooks/useLocale.js'
 
 function CarPage() {
   const { id } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
   const { favouriteIds, toggleFavourite } = useOutletContext()
+  const { t, formatPrice, formatKm } = useLocale()
+  const { isAdmin } = useCurrentUser()
   const [flash] = useState(location.state?.flash)
+  const { status, data: car, error, retry } = useFetch(`/cars/${id}`)
+  const notFound = status === 'error' && error.response?.status === 404
 
-  const [attempt, setAttempt] = useState(0)
-  const [status, setStatus] = useState('loading')
-  const [error, setError] = useState('')
-  const [car, setCar] = useState(null)
+  useDocumentTitle(status === 'success' ? car.title : t('car.fallbackTitle'))
 
   useEffect(() => {
     if (location.state?.flash) navigate(location.pathname, { replace: true, state: null })
   }, [location.state, location.pathname, navigate])
 
-  useEffect(() => {
-    const controller = new AbortController()
+  if (status === 'loading') return <p className="notice">{t('car.loading')}</p>
 
-    async function load() {
-      setStatus('loading')
-      try {
-        setCar(await fetchCar(id, { signal: controller.signal }))
-        setStatus('success')
-      } catch (err) {
-        if (axios.isCancel(err)) return
-        setError(describeError(err))
-        setStatus(err.response?.status === 404 ? 'not-found' : 'error')
-      }
-    }
-
-    load()
-    return () => controller.abort()
-  }, [id, attempt])
-
-  useEffect(() => {
-    document.title = `${car ? car.title : 'Car'} · Car Listings Admin`
-  }, [car])
-
-  if (status === 'loading') return <p className="notice">Loading car…</p>
-
-  if (status === 'not-found') {
+  if (notFound) {
     return (
       <>
-        <h1>Car not found</h1>
-        <p>There is no car with id “{id}”.</p>
-        <Link to="/cars">Back to all cars</Link>
+        <h1>{t('car.notFound')}</h1>
+        <p>{t('car.notFoundBody', { id })}</p>
+        <Link to="/cars">{t('car.backToAll')}</Link>
       </>
     )
   }
@@ -59,11 +38,11 @@ function CarPage() {
   if (status === 'error') {
     return (
       <>
-        <h1>Car</h1>
+        <h1>{t('car.fallbackTitle')}</h1>
         <div className="notice notice--error" role="alert">
-          <p>{error}</p>
-          <button type="button" onClick={() => setAttempt((n) => n + 1)}>
-            Try again
+          <p>{describeError(error, t)}</p>
+          <button type="button" onClick={retry}>
+            {t('common.tryAgain')}
           </button>
         </div>
       </>
@@ -75,7 +54,7 @@ function CarPage() {
   return (
     <article className="car-detail">
       <p>
-        <Link to="/cars">← All cars</Link>
+        <Link to="/cars">{t('car.allCars')}</Link>
       </p>
       <h1>{car.title}</h1>
       {flash && (
@@ -84,27 +63,29 @@ function CarPage() {
         </p>
       )}
       <dl className="car-detail__specs">
-        <dt>Price</dt>
-        <dd>{formatAed(car.price)}</dd>
-        <dt>Make</dt>
+        <dt>{t('car.price')}</dt>
+        <dd>{formatPrice(car.price)}</dd>
+        <dt>{t('car.make')}</dt>
         <dd>{car.make}</dd>
-        <dt>Body</dt>
+        <dt>{t('car.body')}</dt>
         <dd>{car.body}</dd>
-        <dt>Mileage</dt>
+        <dt>{t('car.mileage')}</dt>
         <dd>{formatKm(car.km)}</dd>
-        <dt>Location</dt>
+        <dt>{t('car.location')}</dt>
         <dd>{car.location}</dd>
-        <dt>VIN</dt>
+        <dt>{t('car.vin')}</dt>
         <dd>
-          <code>{car.vin}</code>
+          <code dir="ltr">{car.vin}</code>
         </dd>
       </dl>
       <div className="actions">
-        <Link className="button" to="edit">
-          Edit
-        </Link>
+        {isAdmin && (
+          <Link className="button" to="edit">
+            {t('car.edit')}
+          </Link>
+        )}
         <button type="button" aria-pressed={isFavourite} onClick={() => toggleFavourite(car.id)}>
-          {isFavourite ? 'Saved' : 'Save'}
+          {isFavourite ? t('car.saved') : t('car.save')}
         </button>
       </div>
     </article>

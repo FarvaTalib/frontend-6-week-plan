@@ -1,12 +1,12 @@
-import axios from 'axios'
-import { useEffect, useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
-import { fetchCars } from '../api/cars.js'
-import { describeError } from '../api/client.js'
 import Listings from '../components/Listings.jsx'
 import MakeFilter from '../components/MakeFilter.jsx'
 import Panel from '../components/Panel.jsx'
 import SortSelect from '../components/SortSelect.jsx'
+import { useDebounce } from '../hooks/useDebounce.js'
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
+import { useFetch } from '../hooks/useFetch.js'
+import { useLocale } from '../hooks/useLocale.js'
 
 const comparePrice = {
   'price-asc': (a, b) => a.price - b.price,
@@ -15,39 +15,15 @@ const comparePrice = {
 
 function CarsPage() {
   const { favouriteIds, toggleFavourite } = useOutletContext()
+  const { t } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const make = searchParams.get('make') ?? ''
   const sort = searchParams.get('sort') ?? ''
 
-  const [attempt, setAttempt] = useState(0)
-  const [status, setStatus] = useState('loading')
-  const [error, setError] = useState('')
-  const [cars, setCars] = useState([])
-
-  useEffect(() => {
-    document.title = 'Cars · Car Listings Admin'
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    async function load() {
-      setStatus('loading')
-      try {
-        const data = await fetchCars(query, { signal: controller.signal })
-        setCars(data)
-        setStatus('success')
-      } catch (err) {
-        if (axios.isCancel(err)) return
-        setError(describeError(err))
-        setStatus('error')
-      }
-    }
-
-    load()
-    return () => controller.abort()
-  }, [query, attempt])
+  const debouncedQuery = useDebounce(query, 300)
+  const { status, data: cars = [], error, retry } = useFetch('/cars', { q: debouncedQuery })
+  useDocumentTitle(t('cars.title'))
 
   function setParam(name, value, options) {
     setSearchParams((params) => {
@@ -61,21 +37,22 @@ function CarsPage() {
   const filtered = make ? cars.filter((car) => car.make === make) : cars
   const visibleCars = sort ? filtered.toSorted(comparePrice[sort]) : filtered
   const hasFilters = Boolean(query || make || sort)
+  const listStatus = query !== debouncedQuery ? 'loading' : status
 
   const statusText = {
-    loading: 'Loading cars…',
-    error: 'Could not load cars.',
-    success: `${visibleCars.length} ${visibleCars.length === 1 ? 'car' : 'cars'}${make ? ` from ${make}` : ''}`,
-  }[status]
+    loading: t('cars.loading'),
+    error: t('cars.loadError'),
+    success: [t('cars.count', { count: visibleCars.length }), make && t('cars.fromMake', { make })].filter(Boolean).join(' '),
+  }[listStatus]
 
   return (
     <>
-      <h1>Cars</h1>
+      <h1>{t('cars.title')}</h1>
 
-      <Panel title="Filters">
+      <Panel title={t('cars.filters')}>
         <div className="filters">
           <div className="field">
-            <label htmlFor="search">Search</label>
+            <label htmlFor="search">{t('cars.search')}</label>
             <input
               id="search"
               type="search"
@@ -87,15 +64,15 @@ function CarsPage() {
           <SortSelect value={sort} onChange={(value) => setParam('sort', value)} />
         </div>
         <p role="status">{statusText}</p>
-        {hasFilters && <Link to="/cars">Clear filters</Link>}
+        {hasFilters && <Link to="/cars">{t('cars.clearFilters')}</Link>}
       </Panel>
 
-      <Panel title="Listings">
+      <Panel title={t('cars.listings')}>
         <Listings
-          status={status}
+          status={listStatus}
           error={error}
           cars={visibleCars}
-          onRetry={() => setAttempt((n) => n + 1)}
+          onRetry={retry}
           favouriteIds={favouriteIds}
           onToggleFavourite={toggleFavourite}
         />

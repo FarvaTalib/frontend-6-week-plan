@@ -1,7 +1,6 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
 import { fetchCars } from '../api/cars.js'
-import { describeError } from '../api/client.js'
 
 const RACE_STEPS = [
   { q: 'Toy', delay: 1.5 },
@@ -63,7 +62,7 @@ function RaceDemo() {
         if (!ignore) setResult({ q: search.q, titles: cars.map((car) => car.title) })
       })
       .catch((err) => {
-        if (!axios.isCancel(err) && !ignore) setResult({ q: search.q, titles: [], error: describeError(err) })
+        if (!axios.isCancel(err) && !ignore) setResult({ q: search.q, titles: [], error: err })
       })
 
     return () => {
