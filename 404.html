@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page not found</title>
+    <script>
+      ;(function () {
+        var marker = '/site/'
+        var path = location.pathname
+        var i = path.indexOf(marker)
+        if (i === -1 || path.length === i + marker.length) return
+        var root = path.slice(0, i + marker.length)
+        var rest = path.slice(i + marker.length) + location.search + location.hash
+        location.replace(root + '?redirect=' + encodeURIComponent(rest))
+      })()
+    </script>
+  </head>
+  <body>
+    <h1>Page not found</h1>
+    <p><a href="/frontend-6-week-plan/">Back to the course index</a></p>
+  </body>
+</html>

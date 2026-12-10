@@ -5,6 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Car Listings Admin</title>
+    <script>
+      ;(function () {
+        var redirect = new URLSearchParams(location.search).get('redirect')
+        if (redirect) history.replaceState(null, '', location.pathname + redirect)
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

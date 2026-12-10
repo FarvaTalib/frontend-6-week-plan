@@ -1,10 +1,12 @@
-const formatAed = (n) => `AED ${n.toLocaleString('en-US')}`
-const formatKm = (n) => `${n.toLocaleString('en-US')} km`
+import { Link } from 'react-router-dom'
+import { formatAed, formatKm } from '../format.js'
 
 function CarCard({ car, isFavourite, onToggleFavourite }) {
   return (
     <article className="car-card">
-      <h3 className="car-card__title">{car.title}</h3>
+      <h3 className="car-card__title">
+        <Link to={`/cars/${car.id}`}>{car.title}</Link>
+      </h3>
       <dl className="car-card__specs">
         <dt>Mileage</dt>
         <dd>{formatKm(car.km)}</dd>

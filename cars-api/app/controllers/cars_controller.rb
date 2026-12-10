@@ -1,5 +1,5 @@
 class CarsController < ApplicationController
-  FIELDS = %i[id title make body km price location].freeze
+  FIELDS = %i[id title make body km price location vin].freeze
 
   before_action :simulate_network, if: -> { Rails.env.development? }
   before_action :set_car, only: %i[ show update destroy ]
@@ -24,7 +24,7 @@ class CarsController < ApplicationController
     if @car.save
       render json: serialize(@car), status: :created, location: @car
     else
-      render json: @car.errors, status: :unprocessable_content
+      render json: { errors: @car.errors }, status: :unprocessable_content
     end
   end
 
@@ -33,7 +33,7 @@ class CarsController < ApplicationController
     if @car.update(car_params)
       render json: serialize(@car)
     else
-      render json: @car.errors, status: :unprocessable_content
+      render json: { errors: @car.errors }, status: :unprocessable_content
     end
   end
 
@@ -48,7 +48,7 @@ class CarsController < ApplicationController
     end
 
     def car_params
-      params.expect(car: [ :title, :make, :body, :km, :price, :location ])
+      params.expect(car: [ :title, :make, :body, :km, :price, :location, :vin ])
     end
 
     def serialize(record)

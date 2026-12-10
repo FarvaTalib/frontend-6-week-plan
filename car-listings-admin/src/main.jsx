@@ -1,10 +1,50 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Navigate, RouterProvider, createBrowserRouter } from 'react-router-dom'
 import './index.css'
-import App from './App.jsx'
+import Layout from './components/Layout.jsx'
+import CarPage from './pages/CarPage.jsx'
+import CarsPage from './pages/CarsPage.jsx'
+import EditCarPage from './pages/EditCarPage.jsx'
+import LabsPage from './pages/LabsPage.jsx'
+import NewCarPage from './pages/NewCarPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <Layout />,
+      children: [
+        { index: true, element: <Navigate to="/cars" replace /> },
+        {
+          path: 'cars',
+          children: [
+            { index: true, element: <CarsPage /> },
+            { path: 'new', element: <NewCarPage /> },
+            { path: ':id', element: <CarPage /> },
+            { path: ':id/edit', element: <EditCarPage /> },
+          ],
+        },
+        { path: 'labs', element: <LabsPage /> },
+        { path: '*', element: <NotFoundPage /> },
+      ],
+    },
+  ],
+  {
+    basename: import.meta.env.BASE_URL,
+    future: {
+      v7_fetcherPersist: true,
+      v7_normalizeFormMethod: true,
+      v7_partialHydration: true,
+      v7_relativeSplatPath: true,
+      v7_skipActionErrorRevalidation: true,
+    },
+  },
+)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} future={{ v7_startTransition: true }} />
   </StrictMode>,
 )

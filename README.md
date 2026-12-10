@@ -19,6 +19,7 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W2 D1](w2d1-09-dec/README.md) | 9 Dec | Components, JSX, props: CarCard, CarList, make filter, keys | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d1-09-dec/site/) |
 | [W2 D2](w2d2-10-dec/README.md) | 10 Dec | State and immutability: favourites, sort, Add car form, state lab | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d2-10-dec/site/) |
 | [W2 D3](w2d3-10-dec/README.md) | 10 Dec | Effects and fetching: Rails cars API, axios, four list states, race lab | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d3-10-dec/site/) |
+| [W2 D4](w2d4-10-dec/README.md) | 10 Dec | Routing and forms: React Router routes, filters in the URL, Formik + Yup, Rails 422 on fields | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d4-10-dec/site/) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 

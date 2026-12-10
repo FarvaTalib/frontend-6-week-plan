@@ -26,10 +26,19 @@ yarn dev
 | `GET /cars` | All cars, in id order |
 | `GET /cars?q=toy` | Cars whose title contains "toy" (case-insensitive) |
 | `GET /cars/:id` | One car |
-| `POST /cars` | Create; body `{ "car": { title, make, body, km, price, location } }`. 201 or 422 with errors |
-| `PATCH /cars/:id`, `DELETE /cars/:id` | Scaffold defaults |
+| `POST /cars` | Create; body `{ "car": { title, make, body, km, price, location, vin } }`. 201, or 422 with errors |
+| `PATCH /cars/:id` | Update; same body. 200, or 422 with errors |
+| `DELETE /cars/:id` | Scaffold default |
 
-Every car is rendered with the same fields: `id, title, make, body, km, price, location` (`CarsController::FIELDS`). No timestamps leak out.
+Every car is rendered with the same fields: `id, title, make, body, km, price, location, vin` (`CarsController::FIELDS`). No timestamps leak out.
+
+Validation failures come back as **422** with one array of messages per field (added on Week 2, Day 4):
+
+```json
+{ "errors": { "vin": ["has already been taken"] } }
+```
+
+`vin` is normalised (stripped, upper-cased), must be 17 letters or digits without I, O or Q, and is unique (with a unique index).
 
 **Development only:** `?delay=1.5` sleeps that many seconds (max 5), and `?fail=1` answers 503. The frontend uses them to show the loading and error states and the race condition.
 
