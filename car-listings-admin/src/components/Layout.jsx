@@ -54,6 +54,9 @@ function Layout() {
               </li>
             )}
             <li>
+              <NavLink to="/dealers">{t('nav.dealers')}</NavLink>
+            </li>
+            <li>
               <NavLink to="/labs">{t('nav.labs')}</NavLink>
             </li>
           </ul>

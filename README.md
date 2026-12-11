@@ -21,6 +21,7 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W2 D3](w2d3-10-dec/README.md) | 10 Dec | Effects and fetching: Rails cars API, axios, four list states, race lab | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d3-10-dec/site/) |
 | [W2 D4](w2d4-10-dec/README.md) | 10 Dec | Routing and forms: React Router routes, filters in the URL, Formik + Yup, Rails 422 on fields | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d4-10-dec/site/) |
 | [W2 D5](w2d5-10-dec/README.md) | 10 Dec | Context, reducers, custom hooks: current user, EN/AR with RTL, useFetch, useDebounce | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d5-10-dec/site/) |
+| [W2 checkpoint](w2-checkpoint/README.md) | 10 Dec | Dealers resource (practical) + Week 2 test answers | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2-checkpoint/site/dealers) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 

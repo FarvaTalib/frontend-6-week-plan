@@ -7,7 +7,7 @@ A small Rails 8.1 API-only app that serves the course's cars to [`car-listings-a
 ```bash
 cd cars-api
 bundle install
-bin/rails db:prepare        # creates SQLite, migrates and seeds 12 cars
+bin/rails db:prepare        # creates SQLite, migrates and seeds 12 cars and 8 dealers
 bin/rails server -p 4000
 ```
 
@@ -29,6 +29,10 @@ yarn dev
 | `POST /cars` | Create; body `{ "car": { title, make, body, km, price, location, vin } }`. 201, or 422 with errors |
 | `PATCH /cars/:id` | Update; same body. 200, or 422 with errors |
 | `DELETE /cars/:id` | Scaffold default |
+| `GET /dealers?q=` | Dealers in name order, optionally filtered by name (added for the Week 2 checkpoint) |
+| `GET /dealers/:id` | One dealer |
+| `PATCH /dealers/:id` | Update; body `{ "dealer": { name, city, email, phone, licence_number } }`. 200, or 422 with errors |
+| `DELETE /dealers/:id` | 204 No Content |
 
 Every car is rendered with the same fields: `id, title, make, body, km, price, location, vin` (`CarsController::FIELDS`). No timestamps leak out.
 
@@ -40,11 +44,13 @@ Validation failures come back as **422** with one array of messages per field (a
 
 `vin` is normalised (stripped, upper-cased), must be 17 letters or digits without I, O or Q, and is unique (with a unique index).
 
-**Development only:** `?delay=1.5` sleeps that many seconds (max 5), and `?fail=1` answers 503. The frontend uses them to show the loading and error states and the race condition.
+Dealers: `email` is normalised to lower case and unique; `licence_number` is 6 digits and unique (both with unique indexes); `phone` has spaces and dashes removed and must be `+971` followed by 8 or 9 digits; `city` is one of the seven emirates.
+
+**Development only:** `?delay=1.5` sleeps that many seconds (max 5), and `?fail=1` answers 503 (a `before_action` in `ApplicationController`, so it applies to every resource). The frontend uses them to show the loading and error states and the race condition.
 
 ## CORS
 
-The browser blocks the frontend from reading responses from another origin unless the API says it's allowed. [`config/initializers/cors.rb`](config/initializers/cors.rb) uses `rack-cors` to allow the origins in `FRONTEND_ORIGINS` (comma-separated, default `http://localhost:5173,http://127.0.0.1:5173`):
+The browser blocks the frontend from reading responses from another origin unless the API says it's allowed. [`config/initializers/cors.rb`](config/initializers/cors.rb) uses `rack-cors` to allow the origins in `FRONTEND_ORIGINS` on every path (`resource "*"`) (comma-separated, default `http://localhost:5173,http://127.0.0.1:5173`):
 
 ```bash
 FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5180 bin/rails server -p 4000

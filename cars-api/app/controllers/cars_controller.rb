@@ -1,7 +1,6 @@
 class CarsController < ApplicationController
   FIELDS = %i[id title make body km price location vin].freeze
 
-  before_action :simulate_network, if: -> { Rails.env.development? }
   before_action :set_car, only: %i[ show update destroy ]
 
   # GET /cars?q=toyota
@@ -53,10 +52,5 @@ class CarsController < ApplicationController
 
     def serialize(record)
       record.as_json(only: FIELDS)
-    end
-
-    def simulate_network
-      sleep params[:delay].to_f.clamp(0, 5) if params[:delay].present?
-      head :service_unavailable if params[:fail].present?
     end
 end

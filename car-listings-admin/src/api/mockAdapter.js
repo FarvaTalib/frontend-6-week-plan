@@ -1,7 +1,23 @@
 import { AxiosError, CanceledError } from 'axios'
 import { cars as seedCars } from '../data/cars.js'
+import { dealers as seedDealers } from '../data/dealers.js'
 
-const db = seedCars.map((car) => ({ ...car }))
+const tables = {
+  cars: {
+    rows: seedCars.map((car) => ({ ...car })),
+    param: 'car',
+    search: 'title',
+    order: (a, b) => a.id - b.id,
+    unique: { vin: (vin) => vin?.trim().toUpperCase() },
+  },
+  dealers: {
+    rows: seedDealers.map((dealer) => ({ ...dealer })),
+    param: 'dealer',
+    search: 'name',
+    order: (a, b) => a.name.localeCompare(b.name),
+    unique: { email: (email) => email?.trim().toLowerCase(), licence_number: (number) => number?.trim() },
+  },
+}
 
 function wait(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -25,31 +41,40 @@ export async function mockAdapter(config) {
 
   if (params.fail) fail(503)
 
-  const match = config.url.match(/^\/cars(?:\/(\d+))?$/)
+  const match = config.url.match(/^\/(cars|dealers)(?:\/(\d+))?$/)
   if (!match) fail(404)
-  const id = match[1] ? Number(match[1]) : null
-  const existing = id ? db.find((car) => car.id === id) : null
+  const table = tables[match[1]]
+  const id = match[2] ? Number(match[2]) : null
+  const existing = id ? table.rows.find((row) => row.id === id) : null
   if (id && !existing) fail(404)
 
   if (config.method === 'get') {
     if (existing) return respond(200, existing)
     const q = (params.q ?? '').toLowerCase()
-    return respond(200, db.filter((car) => car.title.toLowerCase().includes(q)))
+    return respond(200, table.rows.filter((row) => row[table.search].toLowerCase().includes(q)).toSorted(table.order))
   }
 
-  const attributes = JSON.parse(config.data).car
-  const vin = attributes.vin?.trim().toUpperCase()
-  if (vin && db.some((car) => car.vin === vin && car.id !== id)) {
-    fail(422, { errors: { vin: ['has already been taken'] } })
+  if (config.method === 'delete' && existing) {
+    table.rows.splice(table.rows.indexOf(existing), 1)
+    return respond(204, '')
   }
+
+  const attributes = { ...JSON.parse(config.data)[table.param] }
+  const errors = {}
+  for (const [field, normalize] of Object.entries(table.unique)) {
+    if (!(field in attributes)) continue
+    attributes[field] = normalize(attributes[field])
+    if (table.rows.some((row) => row[field] === attributes[field] && row.id !== id)) errors[field] = ['has already been taken']
+  }
+  if (Object.keys(errors).length) fail(422, { errors })
 
   if (config.method === 'post' && !id) {
-    const car = { ...attributes, vin, id: Math.max(...db.map((c) => c.id)) + 1 }
-    db.push(car)
-    return respond(201, car)
+    const row = { ...attributes, id: Math.max(...table.rows.map((r) => r.id)) + 1 }
+    table.rows.push(row)
+    return respond(201, row)
   }
   if (config.method === 'patch' && existing) {
-    Object.assign(existing, attributes, { vin })
+    Object.assign(existing, attributes)
     return respond(200, existing)
   }
   fail(404)

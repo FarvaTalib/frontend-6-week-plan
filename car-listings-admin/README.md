@@ -27,6 +27,9 @@ React Router 6 (`createBrowserRouter` in [`src/main.jsx`](src/main.jsx)):
 | `/cars/new` | Add a car (Formik + Yup) |
 | `/cars/:id` | Car details |
 | `/cars/:id/edit` | Edit a car |
+| `/dealers?q=` | Dealers: the list on the left, the selected dealer on the right (since the Week 2 checkpoint) |
+| `/dealers/:id` | One dealer, with Edit and Delete (with a confirm step) for admins |
+| `/dealers/:id/edit` | Edit a dealer (Formik + Yup, PATCH, Rails 422 on the fields) |
 | `/labs` | The state, effect and keys demos |
 | anything else | Page not found |
 
@@ -36,3 +39,5 @@ The GitHub Pages builds are made with `--base /frontend-6-week-plan/<day>/site/`
 
 - `<LocaleProvider>` (EN/AR, `t()`, `Intl` formatting, `dir="rtl"`) and `<CurrentUserProvider>` (demo admin and viewer) wrap the router in [`src/main.jsx`](src/main.jsx). Read them with `useLocale()` and `useCurrentUser()`.
 - [`src/hooks/`](src/hooks/): `useFetch(path, params)` (a reducer plus AbortController), `useDebounce(value, delay)`, `useDocumentTitle(title)`.
+- `useFetch` remembers which request its data belongs to and reports `loading` until the data matches the current `path` and params, so the first render after a URL change never shows the previous record (Week 2 checkpoint).
+- Forms share [`RecordForm`](src/components/RecordForm.jsx): Formik with a Yup schema, focus on the first error, and a Rails 422 mapped onto the fields. `CarForm` and `DealerForm` only list their fields.

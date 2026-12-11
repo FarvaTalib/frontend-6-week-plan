@@ -7,8 +7,6 @@ export const FIELD_ORDER = ['title', 'make', 'body', 'location', 'price', 'km', 
 
 export const EMPTY_CAR = Object.fromEntries(FIELD_ORDER.map((name) => [name, '']))
 
-const RAILS_MESSAGES = { 'has already been taken': 'error.taken' }
-
 export const carSchema = object({
   title: string().trim().min(3, 'error.title').required('error.title'),
   make: string().trim().required('error.make'),
@@ -22,12 +20,6 @@ export const carSchema = object({
     .matches(/^[A-HJ-NPR-Z0-9]{17}$/, 'error.vin')
     .required('error.vinRequired'),
 })
-
-export function railsErrorsToFormik(errors) {
-  return Object.fromEntries(
-    Object.entries(errors).map(([field, messages]) => [field, RAILS_MESSAGES[messages[0]] ?? `${field} ${messages.join(' and ')}.`]),
-  )
-}
 
 export function toFormValues(car) {
   return Object.fromEntries(FIELD_ORDER.map((name) => [name, String(car[name] ?? '')]))

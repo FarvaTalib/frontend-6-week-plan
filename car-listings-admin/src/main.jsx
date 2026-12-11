@@ -8,6 +8,10 @@ import CurrentUserProvider from './contexts/CurrentUserProvider.jsx'
 import LocaleProvider from './contexts/LocaleProvider.jsx'
 import CarPage from './pages/CarPage.jsx'
 import CarsPage from './pages/CarsPage.jsx'
+import DealerPage from './pages/DealerPage.jsx'
+import DealersIndexPage from './pages/DealersIndexPage.jsx'
+import DealersPage from './pages/DealersPage.jsx'
+import EditDealerPage from './pages/EditDealerPage.jsx'
 import EditCarPage from './pages/EditCarPage.jsx'
 import LabsPage from './pages/LabsPage.jsx'
 import NewCarPage from './pages/NewCarPage.jsx'
@@ -38,6 +42,22 @@ const router = createBrowserRouter(
               element: (
                 <RequireAdmin>
                   <EditCarPage />
+                </RequireAdmin>
+              ),
+            },
+          ],
+        },
+        {
+          path: 'dealers',
+          element: <DealersPage />,
+          children: [
+            { index: true, element: <DealersIndexPage /> },
+            { path: ':id', element: <DealerPage /> },
+            {
+              path: ':id/edit',
+              element: (
+                <RequireAdmin>
+                  <EditDealerPage />
                 </RequireAdmin>
               ),
             },
