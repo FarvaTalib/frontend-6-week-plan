@@ -1,3 +1,4 @@
+import { useDispatch } from 'react-redux'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { updateCar } from '../api/cars.js'
 import { describeError } from '../api/client.js'
@@ -6,10 +7,12 @@ import CarForm from '../components/CarForm.jsx'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useFetch } from '../hooks/useFetch.js'
 import { useLocale } from '../hooks/useLocale.js'
+import { carSaved } from '../store/carsSlice.js'
 
 function EditCarPage() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const dispatch = useDispatch()
   const { t } = useLocale()
   const { status, data: car, error, retry } = useFetch(`/cars/${id}`)
   const notFound = status === 'error' && error.response?.status === 404
@@ -50,7 +53,10 @@ function EditCarPage() {
         submitLabel={t('form.saveChanges')}
         cancelTo={`/cars/${id}`}
         onSubmit={(values) => updateCar(id, values)}
-        onSaved={(saved) => navigate(`/cars/${saved.id}`, { state: { flash: t('car.updated') } })}
+        onSaved={(saved) => {
+          dispatch(carSaved())
+          navigate(`/cars/${saved.id}`, { state: { flash: t('car.updated') } })
+        }}
       />
     </>
   )

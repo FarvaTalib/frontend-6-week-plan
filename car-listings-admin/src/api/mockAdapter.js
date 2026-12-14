@@ -8,6 +8,8 @@ const tables = {
     param: 'car',
     search: 'title',
     order: (a, b) => a.id - b.id,
+    sorts: { 'price-asc': (a, b) => a.price - b.price || a.id - b.id, 'price-desc': (a, b) => b.price - a.price || a.id - b.id },
+    filters: ['make'],
     unique: { vin: (vin) => vin?.trim().toUpperCase() },
   },
   dealers: {
@@ -15,6 +17,8 @@ const tables = {
     param: 'dealer',
     search: 'name',
     order: (a, b) => a.name.localeCompare(b.name),
+    sorts: {},
+    filters: [],
     unique: { email: (email) => email?.trim().toLowerCase(), licence_number: (number) => number?.trim() },
   },
 }
@@ -31,7 +35,7 @@ function wait(ms, signal) {
 
 export async function mockAdapter(config) {
   const params = config.params ?? {}
-  const respond = (status, data) => ({ data, status, statusText: String(status), headers: {}, config, request: {} })
+  const respond = (status, data, headers = {}) => ({ data, status, statusText: String(status), headers, config, request: {} })
   const fail = (status, data = null) => {
     const code = status < 500 ? AxiosError.ERR_BAD_REQUEST : AxiosError.ERR_BAD_RESPONSE
     throw new AxiosError(`Request failed with status code ${status}`, code, config, {}, respond(status, data))
@@ -40,6 +44,10 @@ export async function mockAdapter(config) {
   await wait(params.delay ? Number(params.delay) * 1000 : 400, config.signal)
 
   if (params.fail) fail(503)
+
+  if (config.method === 'get' && config.url === '/cars/makes') {
+    return respond(200, [...new Set(tables.cars.rows.map((car) => car.make))].toSorted())
+  }
 
   const match = config.url.match(/^\/(cars|dealers)(?:\/(\d+))?$/)
   if (!match) fail(404)
@@ -51,7 +59,13 @@ export async function mockAdapter(config) {
   if (config.method === 'get') {
     if (existing) return respond(200, existing)
     const q = (params.q ?? '').toLowerCase()
-    return respond(200, table.rows.filter((row) => row[table.search].toLowerCase().includes(q)).toSorted(table.order))
+    const matches = table.rows
+      .filter((row) => row[table.search].toLowerCase().includes(q))
+      .filter((row) => table.filters.every((field) => !params[field] || row[field] === params[field]))
+      .toSorted(table.sorts[params.sort] ?? table.order)
+    const perPage = params.per_page ? Math.min(Math.max(Number(params.per_page), 1), 50) : matches.length
+    const start = (Math.max(Number(params.page) || 1, 1) - 1) * perPage
+    return respond(200, matches.slice(start, start + perPage), { 'total-count': String(matches.length) })
   }
 
   if (config.method === 'delete' && existing) {

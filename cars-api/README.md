@@ -25,6 +25,9 @@ yarn dev
 |---|---|
 | `GET /cars` | All cars, in id order |
 | `GET /cars?q=toy` | Cars whose title contains "toy" (case-insensitive) |
+| `GET /cars?make=Kia&sort=price-asc` | Only that make; `sort` is `price-asc` or `price-desc` (id order otherwise). Added on Week 3, Day 1 |
+| `GET /cars?page=2&per_page=5` | One page (`per_page` 1–50). Without `per_page` you get every match. The `Total-Count` header always has the number of matches before paging |
+| `GET /cars/makes` | Every make, sorted, for the make filter (a page only has some of them) |
 | `GET /cars/:id` | One car |
 | `POST /cars` | Create; body `{ "car": { title, make, body, km, price, location, vin } }`. 201, or 422 with errors |
 | `PATCH /cars/:id` | Update; same body. 200, or 422 with errors |
@@ -50,7 +53,7 @@ Dealers: `email` is normalised to lower case and unique; `licence_number` is 6 d
 
 ## CORS
 
-The browser blocks the frontend from reading responses from another origin unless the API says it's allowed. [`config/initializers/cors.rb`](config/initializers/cors.rb) uses `rack-cors` to allow the origins in `FRONTEND_ORIGINS` on every path (`resource "*"`) (comma-separated, default `http://localhost:5173,http://127.0.0.1:5173`):
+The browser blocks the frontend from reading responses from another origin unless the API says it's allowed. [`config/initializers/cors.rb`](config/initializers/cors.rb) uses `rack-cors` to allow the origins in `FRONTEND_ORIGINS` on every path (`resource "*"`) and to read the `Total-Count` header (`expose:`; without it the browser hides any non-standard response header from JavaScript) (comma-separated, default `http://localhost:5173,http://127.0.0.1:5173`):
 
 ```bash
 FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5180 bin/rails server -p 4000

@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  resources :cars
+  resources :cars do
+    get :makes, on: :collection
+  end
   resources :dealers, only: %i[ index show update destroy ]
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

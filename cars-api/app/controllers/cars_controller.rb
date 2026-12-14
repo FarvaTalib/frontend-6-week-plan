@@ -1,14 +1,24 @@
 class CarsController < ApplicationController
   FIELDS = %i[id title make body km price location vin].freeze
+  SORTS = { "price-asc" => { price: :asc, id: :asc }, "price-desc" => { price: :desc, id: :asc } }.freeze
 
   before_action :set_car, only: %i[ show update destroy ]
 
-  # GET /cars?q=toyota
+  # GET /cars?q=toyota&make=Kia&sort=price-asc&page=2&per_page=5
   def index
-    @cars = Car.order(:id)
+    @cars = Car.order(SORTS.fetch(params[:sort], :id))
     @cars = @cars.where("title LIKE ?", "%#{Car.sanitize_sql_like(params[:q])}%") if params[:q].present?
+    @cars = @cars.where(make: params[:make]) if params[:make].present?
+
+    response.headers["Total-Count"] = @cars.count.to_s
+    @cars = paginate(@cars) if params[:per_page].present?
 
     render json: serialize(@cars)
+  end
+
+  # GET /cars/makes
+  def makes
+    render json: Car.distinct.order(:make).pluck(:make)
   end
 
   # GET /cars/1
@@ -48,6 +58,12 @@ class CarsController < ApplicationController
 
     def car_params
       params.expect(car: [ :title, :make, :body, :km, :price, :location, :vin ])
+    end
+
+    def paginate(scope)
+      per_page = params[:per_page].to_i.clamp(1, 50)
+      page = [ params[:page].to_i, 1 ].max
+      scope.limit(per_page).offset((page - 1) * per_page)
     end
 
     def serialize(record)

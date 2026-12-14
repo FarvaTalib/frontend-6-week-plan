@@ -1,16 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { describeError } from '../api/client.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useFetch } from '../hooks/useFetch.js'
 import { useLocale } from '../hooks/useLocale.js'
+import { selectListSearch } from '../store/carsSlice.js'
+import { favouriteToggled, selectIsFavourite } from '../store/favouritesSlice.js'
 
 function CarPage() {
   const { id } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
-  const { favouriteIds, toggleFavourite } = useOutletContext()
+  const dispatch = useDispatch()
+  const listSearch = useSelector(selectListSearch)
+  const isFavourite = useSelector((state) => selectIsFavourite(state, Number(id)))
   const { t, formatPrice, formatKm } = useLocale()
   const { isAdmin } = useCurrentUser()
   const [flash] = useState(location.state?.flash)
@@ -49,12 +54,10 @@ function CarPage() {
     )
   }
 
-  const isFavourite = favouriteIds.includes(car.id)
-
   return (
     <article className="car-detail">
       <p>
-        <Link to="/cars">{t('car.allCars')}</Link>
+        <Link to={`/cars${listSearch}`}>{t('car.allCars')}</Link>
       </p>
       <h1>{car.title}</h1>
       {flash && (
@@ -84,7 +87,7 @@ function CarPage() {
             {t('car.edit')}
           </Link>
         )}
-        <button type="button" aria-pressed={isFavourite} onClick={() => toggleFavourite(car.id)}>
+        <button type="button" aria-pressed={isFavourite} onClick={() => dispatch(favouriteToggled(car.id))}>
           {isFavourite ? t('car.saved') : t('car.save')}
         </button>
       </div>

@@ -1,22 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { useSelector } from 'react-redux'
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
 import '../App.css'
 import { usingMockApi } from '../api/client.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import { useLocale } from '../hooks/useLocale.js'
-
-const SAVED_KEY = 'car-listings-admin:saved'
-
-function readSavedIds() {
-  try {
-    return JSON.parse(localStorage.getItem(SAVED_KEY)) ?? []
-  } catch {
-    return []
-  }
-}
+import { selectFavouriteCount } from '../store/favouritesSlice.js'
 
 function Layout() {
-  const [favouriteIds, setFavouriteIds] = useState(readSavedIds)
+  const favouriteCount = useSelector(selectFavouriteCount)
   const { pathname } = useLocation()
   const mainRef = useRef(null)
   const lastPathname = useRef(pathname)
@@ -24,18 +16,10 @@ function Layout() {
   const { user, users, isAdmin, switchUser } = useCurrentUser()
 
   useEffect(() => {
-    localStorage.setItem(SAVED_KEY, JSON.stringify(favouriteIds))
-  }, [favouriteIds])
-
-  useEffect(() => {
     if (lastPathname.current === pathname) return
     lastPathname.current = pathname
     mainRef.current.focus()
   }, [pathname])
-
-  function toggleFavourite(id) {
-    setFavouriteIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
-  }
 
   return (
     <div className="admin">
@@ -61,7 +45,7 @@ function Layout() {
             </li>
           </ul>
         </nav>
-        <p className="saved-count">{t('header.saved', { count: favouriteIds.length })}</p>
+        <p className="saved-count">{t('header.saved', { count: favouriteCount })}</p>
         <div className="header-controls">
           <div className="field">
             <label htmlFor="current-user">{t('header.signedInAs')}</label>
@@ -88,7 +72,7 @@ function Layout() {
       </header>
       {usingMockApi && <p className="notice">{t('app.demoNotice')}</p>}
       <main ref={mainRef} tabIndex={-1} className="admin__main">
-        <Outlet context={{ favouriteIds, toggleFavourite }} />
+        <Outlet />
       </main>
       <ScrollRestoration />
     </div>

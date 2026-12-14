@@ -2,7 +2,7 @@ import { describeError } from '../api/client.js'
 import { useLocale } from '../hooks/useLocale.js'
 import CarList from './CarList.jsx'
 
-function Listings({ status, error, cars, onRetry, favouriteIds, onToggleFavourite }) {
+function Listings({ status, error, cars, onRetry }) {
   const { t } = useLocale()
 
   if (status === 'error') {
@@ -26,7 +26,7 @@ function Listings({ status, error, cars, onRetry, favouriteIds, onToggleFavourit
 
   return (
     <div className={status === 'loading' ? 'is-refreshing' : undefined} aria-busy={status === 'loading'}>
-      <CarList cars={cars} favouriteIds={favouriteIds} onToggleFavourite={onToggleFavourite} />
+      <CarList cars={cars} />
     </div>
   )
 }

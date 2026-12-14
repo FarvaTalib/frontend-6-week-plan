@@ -1,48 +1,74 @@
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link, useSearchParams } from 'react-router-dom'
 import Listings from '../components/Listings.jsx'
 import MakeFilter from '../components/MakeFilter.jsx'
+import Pagination from '../components/Pagination.jsx'
 import Panel from '../components/Panel.jsx'
 import SortSelect from '../components/SortSelect.jsx'
 import { useDebounce } from '../hooks/useDebounce.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
-import { useFetch } from '../hooks/useFetch.js'
 import { useLocale } from '../hooks/useLocale.js'
-
-const comparePrice = {
-  'price-asc': (a, b) => a.price - b.price,
-  'price-desc': (a, b) => b.price - a.price,
-}
+import {
+  fetchCars,
+  fetchMakes,
+  listParamsChanged,
+  selectCars,
+  selectCarsError,
+  selectCarsStatus,
+  selectListSearch,
+  selectMakes,
+  selectPageCount,
+  selectTotal,
+  toListSearch,
+} from '../store/carsSlice.js'
 
 function CarsPage() {
-  const { favouriteIds, toggleFavourite } = useOutletContext()
   const { t } = useLocale()
+  const dispatch = useDispatch()
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const make = searchParams.get('make') ?? ''
   const sort = searchParams.get('sort') ?? ''
+  const page = Math.max(Number(searchParams.get('page')) || 1, 1)
 
   const debouncedQuery = useDebounce(query, 300)
-  const { status, data: cars = [], error, retry } = useFetch('/cars', { q: debouncedQuery })
+  const cars = useSelector(selectCars)
+  const status = useSelector(selectCarsStatus)
+  const error = useSelector(selectCarsError)
+  const total = useSelector(selectTotal)
+  const pageCount = useSelector(selectPageCount)
+  const makes = useSelector(selectMakes)
+  const loadedSearch = useSelector(selectListSearch)
   useDocumentTitle(t('cars.title'))
+
+  useEffect(() => {
+    dispatch(fetchMakes())
+  }, [dispatch])
+
+  useEffect(() => {
+    dispatch(listParamsChanged({ filters: { q: debouncedQuery, make, sort }, page }))
+    const request = dispatch(fetchCars())
+    return () => request.abort()
+  }, [dispatch, debouncedQuery, make, sort, page])
 
   function setParam(name, value, options) {
     setSearchParams((params) => {
       if (value) params.set(name, value)
       else params.delete(name)
+      params.delete('page')
       return params
     }, options)
   }
 
-  const makes = [...new Set([...cars.map((car) => car.make), ...(make ? [make] : [])])].toSorted()
-  const filtered = make ? cars.filter((car) => car.make === make) : cars
-  const visibleCars = sort ? filtered.toSorted(comparePrice[sort]) : filtered
   const hasFilters = Boolean(query || make || sort)
-  const listStatus = query !== debouncedQuery ? 'loading' : status
+  const isCurrent = query === debouncedQuery && loadedSearch === toListSearch({ q: query, make, sort }, page)
+  const listStatus = isCurrent && status !== 'idle' ? status : 'loading'
 
   const statusText = {
     loading: t('cars.loading'),
     error: t('cars.loadError'),
-    success: [t('cars.count', { count: visibleCars.length }), make && t('cars.fromMake', { make })].filter(Boolean).join(' '),
+    success: [t('cars.count', { count: total }), make && t('cars.fromMake', { make })].filter(Boolean).join(' '),
   }[listStatus]
 
   return (
@@ -68,14 +94,8 @@ function CarsPage() {
       </Panel>
 
       <Panel title={t('cars.listings')}>
-        <Listings
-          status={listStatus}
-          error={error}
-          cars={visibleCars}
-          onRetry={retry}
-          favouriteIds={favouriteIds}
-          onToggleFavourite={toggleFavourite}
-        />
+        <Listings status={listStatus} error={error} cars={cars} onRetry={() => dispatch(fetchCars())} />
+        <Pagination page={page} pageCount={pageCount} />
       </Panel>
     </>
   )

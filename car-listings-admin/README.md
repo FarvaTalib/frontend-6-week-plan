@@ -23,7 +23,7 @@ React Router 6 (`createBrowserRouter` in [`src/main.jsx`](src/main.jsx)):
 | Path | Page |
 |---|---|
 | `/` | Redirects to `/cars` |
-| `/cars?q=&make=&sort=` | List; the filters live in the URL |
+| `/cars?q=&make=&sort=&page=` | List, 5 per page; the filters and page live in the URL and are mirrored into the Redux store (since Week 3, Day 1) |
 | `/cars/new` | Add a car (Formik + Yup) |
 | `/cars/:id` | Car details |
 | `/cars/:id/edit` | Edit a car |
@@ -41,3 +41,13 @@ The GitHub Pages builds are made with `--base /frontend-6-week-plan/<day>/site/`
 - [`src/hooks/`](src/hooks/): `useFetch(path, params)` (a reducer plus AbortController), `useDebounce(value, delay)`, `useDocumentTitle(title)`.
 - `useFetch` remembers which request its data belongs to and reports `loading` until the data matches the current `path` and params, so the first render after a URL change never shows the previous record (Week 2 checkpoint).
 - Forms share [`RecordForm`](src/components/RecordForm.jsx): Formik with a Yup schema, focus on the first error, and a Rails 422 mapped onto the fields. `CarForm` and `DealerForm` only list their fields.
+
+## Redux store (since Week 3, Day 1)
+
+[`src/store/`](src/store/) holds a Redux Toolkit store, wrapped around everything in [`src/main.jsx`](src/main.jsx) with `<Provider>` and redux-persist's `<PersistGate>`:
+
+- **`cars`** ([`carsSlice.js`](src/store/carsSlice.js)): the applied filters and page, the current page of cars, `total`, `status`, `error` and the list of makes. `fetchCars` (a `createAsyncThunk`) reads the filters from the store and calls `GET /cars?…&page=&per_page=5`. The total comes from the `Total-Count` response header. `fetchMakes` loads `GET /cars/makes` once and loads it again after a car is saved.
+- **`favourites`** ([`favouritesSlice.js`](src/store/favouritesSlice.js)): the saved car ids. It's the only slice redux-persist saves to `localStorage` (`whitelist: ['favourites']`).
+- Components read state through selectors exported next to each slice. Selectors that build a new value use `createSelector`.
+
+The URL is still the source of truth for the list. `CarsPage` copies the URL params into the store (`listParamsChanged`) and dispatches `fetchCars`. The store is what the rest of the app reads: the car page's "← All cars" link comes back to the same filtered page.

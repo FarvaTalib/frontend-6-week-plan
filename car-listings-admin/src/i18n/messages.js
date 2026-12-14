@@ -30,6 +30,10 @@ export const messages = {
     'cars.count.other': '{count} cars',
     'cars.fromMake': 'from {make}',
     'cars.clearFilters': 'Clear filters',
+    'pagination.label': 'Pages',
+    'pagination.previous': 'Previous',
+    'pagination.next': 'Next',
+    'pagination.status': 'Page {page} of {pages}',
     'cars.empty': 'No cars match your search and filters.',
     'common.tryAgain': 'Try again',
 
@@ -157,6 +161,10 @@ export const messages = {
     'cars.count.other': '{count} سيارة',
     'cars.fromMake': 'من {make}',
     'cars.clearFilters': 'مسح التصفية',
+    'pagination.label': 'الصفحات',
+    'pagination.previous': 'السابق',
+    'pagination.next': 'التالي',
+    'pagination.status': 'صفحة {page} من {pages}',
     'cars.empty': 'لا توجد سيارات تطابق البحث والتصفية.',
     'common.tryAgain': 'حاول مرة أخرى',
 

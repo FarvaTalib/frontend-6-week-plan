@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { Provider } from 'react-redux'
 import { Navigate, RouterProvider, createBrowserRouter } from 'react-router-dom'
+import { PersistGate } from 'redux-persist/integration/react'
 import './index.css'
 import Layout from './components/Layout.jsx'
 import RequireAdmin from './components/RequireAdmin.jsx'
@@ -16,6 +18,7 @@ import EditCarPage from './pages/EditCarPage.jsx'
 import LabsPage from './pages/LabsPage.jsx'
 import NewCarPage from './pages/NewCarPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import { persistor, store } from './store/index.js'
 
 const router = createBrowserRouter(
   [
@@ -82,10 +85,14 @@ const router = createBrowserRouter(
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <LocaleProvider>
-      <CurrentUserProvider>
-        <RouterProvider router={router} future={{ v7_startTransition: true }} />
-      </CurrentUserProvider>
-    </LocaleProvider>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <LocaleProvider>
+          <CurrentUserProvider>
+            <RouterProvider router={router} future={{ v7_startTransition: true }} />
+          </CurrentUserProvider>
+        </LocaleProvider>
+      </PersistGate>
+    </Provider>
   </StrictMode>,
 )
