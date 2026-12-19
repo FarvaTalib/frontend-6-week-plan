@@ -6,6 +6,7 @@ The course app: Vite + React 19, linted with oxlint. Started on Week 1, Day 5 an
 yarn install
 yarn dev      # http://localhost:5173
 yarn lint
+yarn test     # Vitest + Testing Library + MSW (since Week 3, Day 5)
 yarn build
 ```
 
@@ -22,8 +23,11 @@ React Router 6 (`createBrowserRouter` in [`src/main.jsx`](src/main.jsx)):
 
 | Path | Page |
 |---|---|
+| `/login` | Sign in (since Week 3, Day 3). Every other route is behind `ProtectedRoute` |
 | `/` | Redirects to `/cars` |
 | `/cars?q=&make=&sort=&page=` | List, 5 per page; the filters and page live in the URL and are mirrored into the Redux store (since Week 3, Day 1) |
+| `/cars/table?q=&make=&sort=&page=&per_page=` | The same list as an antd Table: server paging (5/10/20/50 per page) and sorting by price or mileage, quick edit in a Modal for admins (since Week 3, Day 2) |
+| `/cars/all?virtual=1` | All cars (5,000 in the demo) in one antd Table, with a Find box, an error boundary (`?boom` makes a row throw) and optional virtual scrolling (since Week 3, Day 4) |
 | `/cars/new` | Add a car (Formik + Yup) |
 | `/cars/:id` | Car details |
 | `/cars/:id/edit` | Edit a car |
@@ -37,7 +41,7 @@ The GitHub Pages builds are made with `--base /frontend-6-week-plan/<day>/site/`
 
 ## Shared state and hooks (since Week 2, Day 5)
 
-- `<LocaleProvider>` (EN/AR, `t()`, `Intl` formatting, `dir="rtl"`) and `<CurrentUserProvider>` (demo admin and viewer) wrap the router in [`src/main.jsx`](src/main.jsx). Read them with `useLocale()` and `useCurrentUser()`.
+- `<LocaleProvider>` (EN/AR, `t()`, `Intl` formatting, `dir="rtl"`) and `<CurrentUserProvider>` (the signed-in user since Week 3, Day 3; a demo user switcher before that) wrap the router in [`src/main.jsx`](src/main.jsx). Read them with `useLocale()` and `useCurrentUser()`.
 - [`src/hooks/`](src/hooks/): `useFetch(path, params)` (a reducer plus AbortController), `useDebounce(value, delay)`, `useDocumentTitle(title)`.
 - `useFetch` remembers which request its data belongs to and reports `loading` until the data matches the current `path` and params, so the first render after a URL change never shows the previous record (Week 2 checkpoint).
 - Forms share [`RecordForm`](src/components/RecordForm.jsx): Formik with a Yup schema, focus on the first error, and a Rails 422 mapped onto the fields. `CarForm` and `DealerForm` only list their fields.
@@ -51,3 +55,15 @@ The GitHub Pages builds are made with `--base /frontend-6-week-plan/<day>/site/`
 - Components read state through selectors exported next to each slice. Selectors that build a new value use `createSelector`.
 
 The URL is still the source of truth for the list. `CarsPage` copies the URL params into the store (`listParamsChanged`) and dispatches `fetchCars`. The store is what the rest of the app reads: the car page's "← All cars" link comes back to the same filtered page.
+
+## antd (since Week 3, Day 2)
+
+antd 5.29 with `@ant-design/v5-patch-for-react-19` (imported first in `main.jsx`). [`AntdProvider`](src/components/AntdProvider.jsx) wraps the app in one `ConfigProvider` with the theme tokens from [`antdTheme.js`](src/antdTheme.js), the text direction, and antd's Arabic or English strings (imported from `antd/es/locale/…`; the `antd/locale/…` path is CommonJS and didn't load). The list logic shared by `/cars` and `/cars/table` lives in [`useCarList`](src/hooks/useCarList.js).
+
+## Sign-in (since Week 3, Day 3)
+
+[`src/api/client.js`](src/api/client.js) keeps the access token in memory and the refresh token in `localStorage`. A request interceptor adds `Authorization: Bearer …`. A response interceptor turns a 401 into one shared `POST /session/refresh` and replays the request once; if the refresh fails, the user goes to `/login`, and after signing in comes back to the page they asked for. Admin-only buttons are hidden for viewers, and Rails answers 403 if a viewer tries anyway. The mock API implements the same endpoints, with a 20-second access token so the refresh is easy to see.
+
+## Tests (since Week 3, Day 5)
+
+Vitest 4 with jsdom, React Testing Library, user-event, jest-dom and MSW, configured in [`vite.config.js`](vite.config.js) and [`src/test/`](src/test/). Tests sit next to their component (`*.test.jsx`). Tests point the real axios client at `http://api.test`, and MSW answers. Versions are pinned to ones that run on Node 20.

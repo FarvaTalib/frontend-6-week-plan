@@ -1,14 +1,20 @@
 import { AxiosError, CanceledError } from 'axios'
+import { makeBulkCars } from '../data/bulkCars.js'
 import { cars as seedCars } from '../data/cars.js'
 import { dealers as seedDealers } from '../data/dealers.js'
 
 const tables = {
   cars: {
-    rows: seedCars.map((car) => ({ ...car })),
+    rows: [...seedCars.map((car) => ({ ...car })), ...makeBulkCars(seedCars.length + 1, 5000 - seedCars.length)],
     param: 'car',
     search: 'title',
     order: (a, b) => a.id - b.id,
-    sorts: { 'price-asc': (a, b) => a.price - b.price || a.id - b.id, 'price-desc': (a, b) => b.price - a.price || a.id - b.id },
+    sorts: {
+      'price-asc': (a, b) => a.price - b.price || a.id - b.id,
+      'price-desc': (a, b) => b.price - a.price || a.id - b.id,
+      'km-asc': (a, b) => a.km - b.km || a.id - b.id,
+      'km-desc': (a, b) => b.km - a.km || a.id - b.id,
+    },
     filters: ['make'],
     unique: { vin: (vin) => vin?.trim().toUpperCase() },
   },
@@ -21,6 +27,56 @@ const tables = {
     filters: [],
     unique: { email: (email) => email?.trim().toLowerCase(), licence_number: (number) => number?.trim() },
   },
+}
+
+const users = [
+  { id: 1, name: 'Sara', email: 'sara@example.com', role: 'admin', password: 'demo-password' },
+  { id: 2, name: 'Omar', email: 'omar@example.com', role: 'viewer', password: 'demo-password' },
+]
+const ACCESS_TTL_SECONDS = 20
+const REFRESH_STORE_KEY = 'car-listings-admin:mock-refresh-tokens'
+
+function readRefreshStore() {
+  try {
+    return JSON.parse(localStorage.getItem(REFRESH_STORE_KEY)) ?? {}
+  } catch {
+    return {}
+  }
+}
+
+function writeRefreshStore(store) {
+  try {
+    localStorage.setItem(REFRESH_STORE_KEY, JSON.stringify(store))
+  } catch {
+    // the mock forgets refresh tokens on reload
+  }
+}
+
+function issueTokens(user) {
+  const refreshToken = `mock-refresh.${crypto.randomUUID()}`
+  writeRefreshStore({ ...readRefreshStore(), [refreshToken]: user.id })
+  const { password: _password, email: _email, ...sessionUser } = user
+  return {
+    access_token: `mock-access.${user.id}.${Date.now() + ACCESS_TTL_SECONDS * 1000}`,
+    expires_in: ACCESS_TTL_SECONDS,
+    refresh_token: refreshToken,
+    user: sessionUser,
+  }
+}
+
+function revokeRefreshToken(token) {
+  const store = readRefreshStore()
+  const userId = store[token]
+  delete store[token]
+  writeRefreshStore(store)
+  return userId
+}
+
+function userFromAccessToken(header) {
+  const [, userId, expiresAt] = String(header ?? '').match(/^Bearer mock-access\.(\d+)\.(\d+)$/) ?? []
+  if (!userId) return { error: 'unauthorized' }
+  if (Number(expiresAt) < Date.now()) return { error: 'token_expired' }
+  return { user: users.find((user) => user.id === Number(userId)) }
 }
 
 function wait(ms, signal) {
@@ -44,6 +100,28 @@ export async function mockAdapter(config) {
   await wait(params.delay ? Number(params.delay) * 1000 : 400, config.signal)
 
   if (params.fail) fail(503)
+
+  const body = typeof config.data === 'string' && config.data ? JSON.parse(config.data) : {}
+
+  if (config.url === '/session' && config.method === 'post') {
+    const user = users.find((candidate) => candidate.email === String(body.email ?? '').trim().toLowerCase())
+    if (!user || user.password !== body.password) fail(401, { error: 'invalid_credentials' })
+    return respond(201, issueTokens(user))
+  }
+  if (config.url === '/session/refresh' && config.method === 'post') {
+    const userId = revokeRefreshToken(body.refresh_token)
+    const user = users.find((candidate) => candidate.id === userId)
+    if (!user) fail(401, { error: 'invalid_refresh_token' })
+    return respond(200, issueTokens(user))
+  }
+  if (config.url === '/session' && config.method === 'delete') {
+    revokeRefreshToken(body.refresh_token)
+    return respond(204, '')
+  }
+
+  const { user, error } = userFromAccessToken(config.headers?.Authorization)
+  if (!user) fail(401, { error })
+  if (config.method !== 'get' && user.role !== 'admin') fail(403, { error: 'forbidden' })
 
   if (config.method === 'get' && config.url === '/cars/makes') {
     return respond(200, [...new Set(tables.cars.rows.map((car) => car.make))].toSorted())
@@ -73,7 +151,7 @@ export async function mockAdapter(config) {
     return respond(204, '')
   }
 
-  const attributes = { ...JSON.parse(config.data)[table.param] }
+  const attributes = { ...body[table.param] }
   const errors = {}
   for (const [field, normalize] of Object.entries(table.unique)) {
     if (!(field in attributes)) continue

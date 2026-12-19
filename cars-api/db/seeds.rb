@@ -23,3 +23,8 @@
   { name: "Creek Side Motors", city: "Ajman", email: "office@creekside.example", phone: "+971501234507", licence_number: "100207" },
   { name: "East Coast Cars", city: "Fujairah", email: "hi@eastcoast.example", phone: "+971501234508", licence_number: "100208" }
 ].each { |attributes| Dealer.find_or_initialize_by(licence_number: attributes[:licence_number]).update!(attributes) }
+
+[
+  { name: "Sara", email: "sara@example.com", role: "admin" },
+  { name: "Omar", email: "omar@example.com", role: "viewer" }
+].each { |attributes| User.find_or_initialize_by(email: attributes[:email]).update!(attributes.merge(password: "demo-password")) }

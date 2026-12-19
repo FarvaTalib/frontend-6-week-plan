@@ -7,7 +7,8 @@ A small Rails 8.1 API-only app that serves the course's cars to [`car-listings-a
 ```bash
 cd cars-api
 bundle install
-bin/rails db:prepare        # creates SQLite, migrates and seeds 12 cars and 8 dealers
+bin/rails db:prepare        # creates SQLite, migrates and seeds 12 cars, 8 dealers and 2 users
+bin/rails cars:bulk         # optional: top up to 5,000 cars (COUNT=… to change), since Week 3, Day 4
 bin/rails server -p 4000
 ```
 
@@ -23,9 +24,12 @@ yarn dev
 
 | Request | Does |
 |---|---|
+| `POST /session` | Sign in: `{ email, password }` → 201 `{ access_token, expires_in, refresh_token, user }`, or 401. Since Week 3, Day 3 |
+| `POST /session/refresh` | `{ refresh_token }` → a new pair; the old refresh token stops working (rotation). 401 if it's unknown, used or expired |
+| `DELETE /session` | `{ refresh_token }` → 204; revokes it |
 | `GET /cars` | All cars, in id order |
 | `GET /cars?q=toy` | Cars whose title contains "toy" (case-insensitive) |
-| `GET /cars?make=Kia&sort=price-asc` | Only that make; `sort` is `price-asc` or `price-desc` (id order otherwise). Added on Week 3, Day 1 |
+| `GET /cars?make=Kia&sort=price-asc` | Only that make; `sort` is `price-asc`, `price-desc`, `km-asc` or `km-desc` (id order otherwise). Added on Week 3, Day 1; mileage on Week 3, Day 2 |
 | `GET /cars?page=2&per_page=5` | One page (`per_page` 1–50). Without `per_page` you get every match. The `Total-Count` header always has the number of matches before paging |
 | `GET /cars/makes` | Every make, sorted, for the make filter (a page only has some of them) |
 | `GET /cars/:id` | One car |
@@ -50,6 +54,14 @@ Validation failures come back as **422** with one array of messages per field (a
 Dealers: `email` is normalised to lower case and unique; `licence_number` is 6 digits and unique (both with unique indexes); `phone` has spaces and dashes removed and must be `+971` followed by 8 or 9 digits; `city` is one of the seven emirates.
 
 **Development only:** `?delay=1.5` sleeps that many seconds (max 5), and `?fail=1` answers 503 (a `before_action` in `ApplicationController`, so it applies to every resource). The frontend uses them to show the loading and error states and the race condition.
+
+## Auth (since Week 3, Day 3)
+
+Every endpoint except `/session…` needs `Authorization: Bearer <access_token>`, or it answers **401** (`unauthorized` or `token_expired`). Creating, updating and deleting cars, and updating and deleting dealers, need an admin, or it answers **403** `forbidden`.
+
+- Users: `has_secure_password` and a `role` (`admin` or `viewer`). The seeds create Sara (admin) and Omar (viewer); the password is in [`db/seeds.rb`](db/seeds.rb).
+- Access token: signed with `Rails.application.message_verifier(:access_token)`, holds the user id, lasts 5 minutes (`ACCESS_TOKEN_TTL=20` for testing).
+- Refresh token: 32 random bytes. Only the SHA-256 digest is stored (`refresh_tokens` table), with `expires_at` (7 days) and `revoked_at`.
 
 ## CORS
 

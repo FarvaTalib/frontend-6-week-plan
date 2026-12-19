@@ -1,31 +1,39 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { api, endSession, onSessionEnded, readRefreshToken, refreshSession, startSession } from '../api/client.js'
 import { CurrentUserContext } from './CurrentUserContext.js'
 
-const USER_KEY = 'car-listings-admin:user'
-const USERS = [
-  { id: 1, name: 'Sara', role: 'admin' },
-  { id: 2, name: 'Omar', role: 'viewer' },
-]
-
-function readUserId() {
-  try {
-    return Number(localStorage.getItem(USER_KEY)) || USERS[0].id
-  } catch {
-    return USERS[0].id
-  }
-}
+const SIGNED_OUT = { status: 'signedOut', user: null }
 
 function CurrentUserProvider({ children }) {
-  const [userId, setUserId] = useState(readUserId)
+  const [session, setSession] = useState(() => (readRefreshToken() ? { status: 'restoring', user: null } : SIGNED_OUT))
+
+  useEffect(() => onSessionEnded(() => setSession(SIGNED_OUT)), [])
 
   useEffect(() => {
-    localStorage.setItem(USER_KEY, String(userId))
-  }, [userId])
+    if (session.status !== 'restoring') return
+    refreshSession()
+      .then((data) => setSession({ status: 'signedIn', user: data.user }))
+      .catch(() => endSession())
+  }, [session.status])
 
-  const value = useMemo(() => {
-    const user = USERS.find((candidate) => candidate.id === userId) ?? USERS[0]
-    return { user, users: USERS, isAdmin: user.role === 'admin', switchUser: setUserId }
-  }, [userId])
+  const signIn = useCallback(async (email, password) => {
+    const { data } = await api.post('/session', { email, password })
+    startSession(data)
+    setSession({ status: 'signedIn', user: data.user })
+  }, [])
+
+  const signOut = useCallback(async () => {
+    try {
+      await api.delete('/session', { data: { refresh_token: readRefreshToken() } })
+    } finally {
+      endSession()
+    }
+  }, [])
+
+  const value = useMemo(
+    () => ({ ...session, isAdmin: session.user?.role === 'admin', signIn, signOut }),
+    [session, signIn, signOut],
+  )
 
   return <CurrentUserContext value={value}>{children}</CurrentUserContext>
 }

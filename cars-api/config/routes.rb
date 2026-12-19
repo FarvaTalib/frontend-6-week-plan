@@ -3,6 +3,9 @@ Rails.application.routes.draw do
     get :makes, on: :collection
   end
   resources :dealers, only: %i[ index show update destroy ]
+  resource :session, only: %i[ create destroy ] do
+    post :refresh
+  end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

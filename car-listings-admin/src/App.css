@@ -436,3 +436,23 @@ button {
 .confirm p:first-child {
   margin-top: 0;
 }
+
+.table-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.login {
+  max-width: 360px;
+  margin: 4rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.signed-in {
+  margin: 0;
+  align-self: end;
+}

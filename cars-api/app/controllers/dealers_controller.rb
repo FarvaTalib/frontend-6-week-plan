@@ -1,6 +1,7 @@
 class DealersController < ApplicationController
   FIELDS = %i[id name city email phone licence_number].freeze
 
+  before_action :require_admin!, only: %i[ update destroy ]
   before_action :set_dealer, only: %i[ show update destroy ]
 
   # GET /dealers?q=motors

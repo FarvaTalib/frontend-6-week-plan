@@ -1,7 +1,11 @@
 class CarsController < ApplicationController
   FIELDS = %i[id title make body km price location vin].freeze
-  SORTS = { "price-asc" => { price: :asc, id: :asc }, "price-desc" => { price: :desc, id: :asc } }.freeze
+  SORTS = {
+    "price-asc" => { price: :asc, id: :asc }, "price-desc" => { price: :desc, id: :asc },
+    "km-asc" => { km: :asc, id: :asc }, "km-desc" => { km: :desc, id: :asc }
+  }.freeze
 
+  before_action :require_admin!, only: %i[ create update destroy ]
   before_action :set_car, only: %i[ show update destroy ]
 
   # GET /cars?q=toyota&make=Kia&sort=price-asc&page=2&per_page=5

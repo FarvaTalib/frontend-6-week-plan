@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useSelector } from 'react-redux'
-import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom'
 import '../App.css'
 import { usingMockApi } from '../api/client.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
@@ -13,7 +13,13 @@ function Layout() {
   const mainRef = useRef(null)
   const lastPathname = useRef(pathname)
   const { t, locale, setLocale } = useLocale()
-  const { user, users, isAdmin, switchUser } = useCurrentUser()
+  const { user, isAdmin, signOut } = useCurrentUser()
+  const navigate = useNavigate()
+
+  async function handleSignOut() {
+    await signOut()
+    navigate('/login', { replace: true })
+  }
 
   useEffect(() => {
     if (lastPathname.current === pathname) return
@@ -32,6 +38,12 @@ function Layout() {
                 {t('nav.cars')}
               </NavLink>
             </li>
+            <li>
+              <NavLink to="/cars/table">{t('nav.table')}</NavLink>
+            </li>
+            <li>
+              <NavLink to="/cars/all">{t('nav.all')}</NavLink>
+            </li>
             {isAdmin && (
               <li>
                 <NavLink to="/cars/new">{t('nav.add')}</NavLink>
@@ -47,16 +59,12 @@ function Layout() {
         </nav>
         <p className="saved-count">{t('header.saved', { count: favouriteCount })}</p>
         <div className="header-controls">
-          <div className="field">
-            <label htmlFor="current-user">{t('header.signedInAs')}</label>
-            <select id="current-user" value={user.id} onChange={(event) => switchUser(Number(event.target.value))}>
-              {users.map((candidate) => (
-                <option key={candidate.id} value={candidate.id}>
-                  {candidate.name} ({t(`role.${candidate.role}`)})
-                </option>
-              ))}
-            </select>
-          </div>
+          <p className="signed-in">
+            {t('header.signedInAs')} <strong>{user.name}</strong> ({t(`role.${user.role}`)})
+          </p>
+          <button type="button" onClick={handleSignOut}>
+            {t('auth.signOut')}
+          </button>
           <div className="field">
             <label htmlFor="language">{t('header.language')}</label>
             <select id="language" value={locale} onChange={(event) => setLocale(event.target.value)}>

@@ -23,6 +23,10 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W2 D5](w2d5-10-dec/README.md) | 10 Dec | Context, reducers, custom hooks: current user, EN/AR with RTL, useFetch, useDebounce | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2d5-10-dec/site/) |
 | [W2 checkpoint](w2-checkpoint/README.md) | 10 Dec | Dealers resource (practical) + Week 2 test answers | [Open](https://farvatalib.github.io/frontend-6-week-plan/w2-checkpoint/site/dealers) |
 | [W3 D1](w3d1-14-dec/README.md) | 14 Dec | Redux Toolkit: cars slice with a thunk, server-side filters and paging, persisted favourites | [Open](https://farvatalib.github.io/frontend-6-week-plan/w3d1-14-dec/site/) |
+| [W3 D2](w3d2-15-dec/README.md) | 15 Dec | antd 5: server-paged and sorted Table, quick-edit Modal + Form with Rails 422, theme tokens, RTL | [Open](https://farvatalib.github.io/frontend-6-week-plan/w3d2-15-dec/site/cars/table) |
+| [W3 D3](w3d3-15-dec/README.md) | 15 Dec | Auth: sign-in, bearer tokens, refresh-on-401 with rotation, ProtectedRoute, 403 for viewers | [Open](https://farvatalib.github.io/frontend-6-week-plan/w3d3-15-dec/site/) |
+| [W3 D4](w3d4-15-dec/README.md) | 15 Dec | Performance: 5,000 cars, a 657 ms → 1.5 ms heart fix, error boundary, virtual scrolling measured | [Open](https://farvatalib.github.io/frontend-6-week-plan/w3d4-15-dec/site/cars/all) |
+| [W3 D5](w3d5-15-dec/README.md) | 15 Dec | Testing: Vitest + Testing Library + MSW, three component tests and the edit form's Rails 422 | |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 

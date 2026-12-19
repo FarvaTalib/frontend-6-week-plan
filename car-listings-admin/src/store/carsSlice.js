@@ -6,6 +6,7 @@ export const PER_PAGE = 5
 const initialState = {
   filters: { q: '', make: '', sort: '' },
   page: 1,
+  perPage: PER_PAGE,
   items: [],
   total: 0,
   status: 'idle',
@@ -15,9 +16,10 @@ const initialState = {
   makesStatus: 'idle',
 }
 
-export function toListSearch(filters, page) {
+export function toListSearch(filters, page, perPage = PER_PAGE) {
   const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value))
   if (page > 1) params.set('page', page)
+  if (perPage !== PER_PAGE) params.set('per_page', perPage)
   return params.size ? `?${params}` : ''
 }
 
@@ -26,8 +28,8 @@ function toSerializableError(error) {
 }
 
 export const fetchCars = createAsyncThunk('cars/fetch', async (_, { getState, signal, rejectWithValue }) => {
-  const { filters, page } = getState().cars
-  const params = { ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)), page, per_page: PER_PAGE }
+  const { filters, page, perPage } = getState().cars
+  const params = { ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)), page, per_page: perPage }
   try {
     const response = await api.get('/cars', { params, signal })
     return { items: response.data, total: Number(response.headers['total-count']) }
@@ -52,6 +54,7 @@ const carsSlice = createSlice({
     listParamsChanged(state, action) {
       state.filters = action.payload.filters
       state.page = action.payload.page
+      state.perPage = action.payload.perPage ?? PER_PAGE
     },
     carSaved(state) {
       state.makesStatus = 'idle'
@@ -95,12 +98,13 @@ export const selectCars = (state) => state.cars.items
 export const selectCarsStatus = (state) => state.cars.status
 export const selectCarsError = (state) => state.cars.error
 export const selectTotal = (state) => state.cars.total
-export const selectPageCount = (state) => Math.max(1, Math.ceil(state.cars.total / PER_PAGE))
+export const selectPageCount = (state) => Math.max(1, Math.ceil(state.cars.total / state.cars.perPage))
 const selectFilters = (state) => state.cars.filters
 const selectPage = (state) => state.cars.page
+const selectPerPage = (state) => state.cars.perPage
 
 export const selectMakes = createSelector([(state) => state.cars.makes, selectFilters], (makes, { make }) =>
   make && !makes.includes(make) ? [...makes, make].toSorted() : makes,
 )
 
-export const selectListSearch = createSelector([selectFilters, selectPage], toListSearch)
+export const selectListSearch = createSelector([selectFilters, selectPage, selectPerPage], toListSearch)
