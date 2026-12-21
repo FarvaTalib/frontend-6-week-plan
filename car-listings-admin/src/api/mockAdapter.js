@@ -17,7 +17,7 @@ const tables = {
       'created_at-asc': (a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id,
       'created_at-desc': (a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id,
     },
-    filters: ['make'],
+    filters: ['make', 'body'],
     unique: { vin: (vin) => vin?.trim().toUpperCase() },
   },
   dealers: {

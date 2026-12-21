@@ -46,4 +46,34 @@ describe('CarsTablePage', () => {
     expect(listed).toHaveAttribute('aria-sort', 'ascending')
     expect(sorts).toEqual(['', 'created_at-desc', 'created_at-asc'])
   })
+
+  it('filters by body from the URL, survives a reload and resets the page', async () => {
+    const user = userEvent.setup()
+    const requests = []
+    server.use(
+      http.get(`${API}/cars/makes`, () => HttpResponse.json(['Kia'])),
+      http.get(`${API}/cars`, ({ request }) => {
+        const params = new URL(request.url).searchParams
+        requests.push(Object.fromEntries(params))
+        const rows = [older, newer].filter((car) => !params.get('body') || car.body === params.get('body'))
+        return HttpResponse.json(rows, { headers: { 'Total-Count': String(rows.length) } })
+      }),
+    )
+    const viewer = { user: { name: 'Omar', role: 'viewer' }, isAdmin: false }
+    const { router } = renderRoutes([{ path: '/cars/table', element: <CarsTablePage /> }], {
+      path: '/cars/table?body=SUV&page=2',
+      wrap: (children) => <CurrentUserContext value={viewer}>{children}</CurrentUserContext>,
+    })
+
+    await screen.findByText('2021 Kia Seltos')
+    expect(screen.queryByText('2019 Kia Rio')).not.toBeInTheDocument()
+    expect(requests[0]).toMatchObject({ body: 'SUV', page: '2' })
+
+    await user.click(screen.getByRole('combobox', { name: 'Body' }))
+    await user.click(await screen.findByTitle('Sedan'))
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?body=Sedan'))
+    await screen.findByText('2019 Kia Rio')
+    expect(screen.queryByText('2021 Kia Seltos')).not.toBeInTheDocument()
+    expect(requests.at(-1)).toMatchObject({ body: 'Sedan', page: '1' })
+  })
 })
