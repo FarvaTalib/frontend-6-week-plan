@@ -2,7 +2,8 @@ class CarsController < ApplicationController
   FIELDS = %i[id title make body km price location vin created_at].freeze
   SORTS = {
     "price-asc" => { price: :asc, id: :asc }, "price-desc" => { price: :desc, id: :asc },
-    "km-asc" => { km: :asc, id: :asc }, "km-desc" => { km: :desc, id: :asc }
+    "km-asc" => { km: :asc, id: :asc }, "km-desc" => { km: :desc, id: :asc },
+    "created_at-asc" => { created_at: :asc, id: :asc }, "created_at-desc" => { created_at: :desc, id: :desc }
   }.freeze
 
   before_action :require_admin!, only: %i[ create update destroy ]

@@ -16,7 +16,7 @@ const PAGE_SIZES = [5, 10, 20, 50]
 function toSortOrder(sort, key) {
   const [field, direction] = sort.split('-')
   if (field !== key) return null
-  return direction === 'asc' ? 'ascend' : 'descend'
+  return { asc: 'ascend', desc: 'descend' }[direction] ?? null
 }
 
 function CarsTablePage() {
@@ -96,7 +96,15 @@ function CarsTablePage() {
       sortOrder: toSortOrder(sort, 'price'),
       render: (price) => formatPrice(price),
     },
-    { title: t('car.listed'), dataIndex: 'created_at', key: 'created_at', render: (createdAt) => formatDate(createdAt) },
+    {
+      title: t('car.listed'),
+      dataIndex: 'created_at',
+      key: 'created_at',
+      sorter: true,
+      sortDirections: ['descend', 'ascend'],
+      sortOrder: toSortOrder(sort, 'created_at'),
+      render: (createdAt) => formatDate(createdAt),
+    },
     isAdmin && {
       title: t('table.actions'),
       key: 'actions',

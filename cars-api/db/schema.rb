@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
   create_table "cars", force: :cascade do |t|
     t.string "title"
     t.string "make"
@@ -21,6 +21,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "vin"
+    t.index ["created_at"], name: "index_cars_on_created_at"
     t.index ["vin"], name: "index_cars_on_vin", unique: true
   end
 

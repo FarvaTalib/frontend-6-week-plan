@@ -14,6 +14,8 @@ const tables = {
       'price-desc': (a, b) => b.price - a.price || a.id - b.id,
       'km-asc': (a, b) => a.km - b.km || a.id - b.id,
       'km-desc': (a, b) => b.km - a.km || a.id - b.id,
+      'created_at-asc': (a, b) => a.created_at.localeCompare(b.created_at) || a.id - b.id,
+      'created_at-desc': (a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id,
     },
     filters: ['make'],
     unique: { vin: (vin) => vin?.trim().toUpperCase() },
