@@ -28,7 +28,7 @@ React Router 6 (`createBrowserRouter` in [`src/main.jsx`](src/main.jsx)):
 | `/login` | Sign in (since Week 3, Day 3). Every other route is behind `ProtectedRoute` |
 | `/` | Redirects to `/cars` |
 | `/cars?q=&make=&sort=&page=` | List, 5 per page; the filters and page live in the URL and are mirrored into the Redux store (since Week 3, Day 1) |
-| `/cars/table?q=&make=&sort=&page=&per_page=` | The same list as an antd Table: server paging (5/10/20/50 per page) and sorting by price or mileage, quick edit in a Modal for admins (since Week 3, Day 2) |
+| `/cars/table?q=&make=&sort=&page=&per_page=` | The same list as an antd Table: server paging (5/10/20/50 per page) and sorting by price, mileage or listed date (newest first on the first click, since Week 4, Day 4), quick edit in a Modal for admins (since Week 3, Day 2) |
 | `/cars/all?virtual=1` | All cars (5,000 in the demo) in one antd Table, with a Find box, an error boundary (`?boom` makes a row throw) and optional virtual scrolling (since Week 3, Day 4) |
 | `/cars/new` | Add a car (Formik + Yup) |
 | `/cars/:id` | Car details |

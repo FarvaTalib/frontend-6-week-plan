@@ -29,7 +29,7 @@ yarn dev
 | `DELETE /session` | `{ refresh_token }` → 204; revokes it |
 | `GET /cars` | All cars, in id order |
 | `GET /cars?q=toy` | Cars whose title contains "toy" (case-insensitive) |
-| `GET /cars?make=Kia&sort=price-asc` | Only that make; `sort` is `price-asc`, `price-desc`, `km-asc` or `km-desc` (id order otherwise). Added on Week 3, Day 1; mileage on Week 3, Day 2 |
+| `GET /cars?make=Kia&sort=price-asc` | Only that make; `sort` is `price-asc`, `price-desc`, `km-asc`, `km-desc`, `created_at-asc` or `created_at-desc` (id order otherwise). Added on Week 3, Day 1; mileage on Week 3, Day 2; listed date (indexed) on Week 4, Day 4 |
 | `GET /cars?page=2&per_page=5` | One page (`per_page` 1–50). Without `per_page` you get every match. The `Total-Count` header always has the number of matches before paging |
 | `GET /cars/makes` | Every make, sorted, for the make filter (a page only has some of them) |
 | `GET /cars/:id` | One car |
