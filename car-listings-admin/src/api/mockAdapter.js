@@ -89,9 +89,32 @@ function wait(ms, signal) {
   })
 }
 
+export const MOCK_CHANNEL = 'car-listings-admin:cars'
+let liveChannel = null
+
+function applyRemoteChange({ action, id, row }) {
+  const rows = tables.cars.rows
+  const index = rows.findIndex((car) => car.id === id)
+  if (action === 'destroyed') {
+    if (index >= 0) rows.splice(index, 1)
+  } else if (index >= 0) {
+    rows[index] = row
+  } else {
+    rows.push(row)
+  }
+}
+
+function announce(table, action, row) {
+  if (table === tables.cars) liveChannel.postMessage({ action, id: row.id, row })
+}
+
 export async function mockAdapter(config) {
+  if (!liveChannel) {
+    liveChannel = new BroadcastChannel(MOCK_CHANNEL)
+    liveChannel.onmessage = (event) => applyRemoteChange(event.data)
+  }
   const params = config.params ?? {}
-  const respond = (status, data, headers = {}) => ({ data, status, statusText: String(status), headers, config, request: {} })
+  const respond = (status, data, headers = {}) => ({ data: structuredClone(data), status, statusText: String(status), headers, config, request: {} })
   const fail = (status, data = null) => {
     const code = status < 500 ? AxiosError.ERR_BAD_REQUEST : AxiosError.ERR_BAD_RESPONSE
     throw new AxiosError(`Request failed with status code ${status}`, code, config, {}, respond(status, data))
@@ -148,6 +171,7 @@ export async function mockAdapter(config) {
 
   if (config.method === 'delete' && existing) {
     table.rows.splice(table.rows.indexOf(existing), 1)
+    announce(table, 'destroyed', existing)
     return respond(204, '')
   }
 
@@ -163,10 +187,12 @@ export async function mockAdapter(config) {
   if (config.method === 'post' && !id) {
     const row = { ...attributes, id: Math.max(...table.rows.map((r) => r.id)) + 1, created_at: new Date().toISOString() }
     table.rows.push(row)
+    announce(table, 'created', row)
     return respond(201, row)
   }
   if (config.method === 'patch' && existing) {
     Object.assign(existing, attributes)
+    announce(table, 'updated', existing)
     return respond(200, existing)
   }
   fail(404)

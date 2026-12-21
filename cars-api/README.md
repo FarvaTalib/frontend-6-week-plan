@@ -70,3 +70,9 @@ The browser blocks the frontend from reading responses from another origin unles
 ```bash
 FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5180 bin/rails server -p 4000
 ```
+
+The same `FRONTEND_ORIGINS` list is Action Cable's `allowed_request_origins`.
+
+## Live updates (since Week 4, Day 3)
+
+Action Cable is mounted at `/cable` (the `async` adapter, so one server process only). The browser connects to `ws://localhost:4000/cable?token=<access_token>`; [`ApplicationCable::Connection`](app/channels/application_cable/connection.rb) finds the user from the token or rejects the connection. [`CarsChannel`](app/channels/cars_channel.rb) streams from `cars`, and `Car` broadcasts `{ id, action }` (`created`, `updated`, `destroyed`) after every commit. There's no car data in the message; clients refetch through the API. Changes made from `bin/rails console`, or with methods that skip callbacks, aren't broadcast.

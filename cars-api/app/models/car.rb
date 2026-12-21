@@ -3,6 +3,8 @@ class Car < ApplicationRecord
 
   normalizes :vin, with: ->(vin) { vin.strip.upcase }
 
+  after_commit { ActionCable.server.broadcast("cars", { id: id, action: destroyed? ? "destroyed" : (previously_new_record? ? "created" : "updated") }) }
+
   validates :title, length: { minimum: 3 }
   validates :make, :location, presence: true
   validates :body, inclusion: { in: BODIES }

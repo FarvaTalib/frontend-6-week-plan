@@ -456,3 +456,21 @@ button {
   margin: 0;
   align-self: end;
 }
+
+.live-badge {
+  margin-inline-start: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #15803d;
+  vertical-align: middle;
+}
+
+.live-badge::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+}

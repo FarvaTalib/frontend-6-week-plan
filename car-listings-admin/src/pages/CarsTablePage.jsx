@@ -1,14 +1,15 @@
 import { Alert, Button, Input, Select, Table } from 'antd'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Link, useSearchParams } from 'react-router-dom'
 import { describeError } from '../api/client.js'
+import { subscribeToCarChanges } from '../api/live.js'
 import QuickEditModal from '../components/QuickEditModal.jsx'
 import { useCarList } from '../hooks/useCarList.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import { useLocale } from '../hooks/useLocale.js'
-import { PER_PAGE, carSaved } from '../store/carsSlice.js'
+import { PER_PAGE, carSaved, fetchCars } from '../store/carsSlice.js'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 
@@ -34,7 +35,17 @@ function CarsTablePage() {
   const { cars, status, error, total, makes, retry } = useCarList({ query, make, sort, page, perPage })
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
+  const [live, setLive] = useState(false)
   useDocumentTitle(t('table.title'))
+
+  useEffect(
+    () =>
+      subscribeToCarChanges({
+        onChange: () => dispatch(fetchCars()),
+        onStatus: setLive,
+      }),
+    [dispatch],
+  )
 
   function updateParams(changes, options) {
     setSearchParams((params) => {
@@ -105,7 +116,10 @@ function CarsTablePage() {
 
   return (
     <>
-      <h1>{t('table.title')}</h1>
+      <h1>
+        {t('table.title')}
+        {live && <span className="live-badge">{t('table.live')}</span>}
+      </h1>
 
       <div className="table-filters">
         <div className="field">

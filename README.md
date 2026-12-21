@@ -29,6 +29,7 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W3 D5](w3d5-15-dec/README.md) | 15 Dec | Testing: Vitest + Testing Library + MSW, three component tests and the edit form's Rails 422 | |
 | [W4 D1](w4d1-18-dec/README.md) | 18 Dec | Run it locally: `.nvmrc`, an `api` mode, env precedence and CORS measured, a page map; a refresh bug that signed people out when Rails was down | |
 | [W4 D2](w4d2-20-dec/README.md) | 20 Dec | Trace a page end to end: a reviewed sequence diagram of `/cars/table`, and a "Listed" column added on both sides | [Open](https://farvatalib.github.io/frontend-6-week-plan/w4d2-20-dec/site/cars/table) |
+| [W4 D3](w4d3-22-dec/README.md) | 22 Dec | Realtime, i18n, observability: a live cars table over Action Cable that survives reconnects, a right-to-left "Live" label, and a minified stack trace mapped back to the source | [Open](https://farvatalib.github.io/frontend-6-week-plan/w4d3-22-dec/site/cars/table) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 

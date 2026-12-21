@@ -19,6 +19,10 @@ let accessToken = null
 let refreshPromise = null
 const sessionEndedListeners = new Set()
 
+export function currentAccessToken() {
+  return accessToken
+}
+
 export function readRefreshToken() {
   try {
     return localStorage.getItem(REFRESH_KEY)
@@ -55,18 +59,20 @@ export function serverUnreachable(error) {
   return Boolean(error.isAxiosError) && !error.response
 }
 
+function withRefreshLock(callback) {
+  return navigator.locks ? navigator.locks.request('car-listings-admin:refresh', callback) : callback()
+}
+
 export function refreshSession() {
-  if (!refreshPromise) {
+  refreshPromise ??= withRefreshLock(async () => {
     const refreshToken = readRefreshToken()
-    refreshPromise = (refreshToken ? api.post('/session/refresh', { refresh_token: refreshToken }) : Promise.reject(new Error('No refresh token')))
-      .then(({ data }) => {
-        startSession(data)
-        return data
-      })
-      .finally(() => {
-        refreshPromise = null
-      })
-  }
+    if (!refreshToken) throw new Error('No refresh token')
+    const { data } = await api.post('/session/refresh', { refresh_token: refreshToken })
+    startSession(data)
+    return data
+  }).finally(() => {
+    refreshPromise = null
+  })
   return refreshPromise
 }
 

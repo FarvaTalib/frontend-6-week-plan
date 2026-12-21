@@ -69,3 +69,7 @@ antd 5.29 with `@ant-design/v5-patch-for-react-19` (imported first in `main.jsx`
 ## Tests (since Week 3, Day 5)
 
 Vitest 4 with jsdom, React Testing Library, user-event, jest-dom and MSW, configured in [`vite.config.js`](vite.config.js) and [`src/test/`](src/test/). Tests sit next to their component (`*.test.jsx`). Tests point the real axios client at `http://api.test`, and MSW answers. Versions are pinned to ones that run on Node 20.
+
+## Live updates (since Week 4, Day 3)
+
+[`src/api/live.js`](src/api/live.js) exports `subscribeToCarChanges({ onChange, onStatus })`, which returns an unsubscribe function, so a page can return it from `useEffect`. Against Rails it uses `@rails/actioncable`: one consumer per session, subscribed to `CarsChannel`, with a fresh access token in the URL on every connect. If Rails rejects a reconnect as `unauthorized` (expired token), it refreshes the session and connects again, and after any reconnect it calls `onChange` once so the page catches up. In mock mode the mock API announces each car change on a `BroadcastChannel`, so other tabs of the same browser update too. `/cars/table` refetches on every change and shows a "Live" label while connected. Token refreshes run under a Web Lock (`navigator.locks`), so two tabs never send the same rotating refresh token at once.
