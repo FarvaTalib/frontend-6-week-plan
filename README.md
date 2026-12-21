@@ -32,6 +32,7 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W4 D3](w4d3-22-dec/README.md) | 22 Dec | Realtime, i18n, observability: a live cars table over Action Cable that survives reconnects, a right-to-left "Live" label, and a minified stack trace mapped back to the source | [Open](https://farvatalib.github.io/frontend-6-week-plan/w4d3-22-dec/site/cars/table) |
 | [W4 D4](w4d4-22-dec/README.md) | 22 Dec | Capstone: build. Sort the cars table by Listed date on both sides, self-reviewed against the Week 3 checklist; branch `capstone/sort-by-listed` | |
 | [W4 D5](w4d5-22-dec/README.md) | 22 Dec | Capstone: ship and retro. The review (2 blocking, 9 nits, 2 pushed back), the PR, a demo script, and how a merge reaches Pages (measured cache headers) | [PR #1](https://github.com/FarvaTalib/frontend-6-week-plan/pull/1) |
+| [W4 checkpoint](w4-checkpoint/README.md) | 22 Dec | Body filter on the cars table (practical) + Week 4 test answers | [PR #2](https://github.com/FarvaTalib/frontend-6-week-plan/pull/2) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 
