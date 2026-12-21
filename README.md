@@ -30,6 +30,8 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W4 D1](w4d1-18-dec/README.md) | 18 Dec | Run it locally: `.nvmrc`, an `api` mode, env precedence and CORS measured, a page map; a refresh bug that signed people out when Rails was down | |
 | [W4 D2](w4d2-20-dec/README.md) | 20 Dec | Trace a page end to end: a reviewed sequence diagram of `/cars/table`, and a "Listed" column added on both sides | [Open](https://farvatalib.github.io/frontend-6-week-plan/w4d2-20-dec/site/cars/table) |
 | [W4 D3](w4d3-22-dec/README.md) | 22 Dec | Realtime, i18n, observability: a live cars table over Action Cable that survives reconnects, a right-to-left "Live" label, and a minified stack trace mapped back to the source | [Open](https://farvatalib.github.io/frontend-6-week-plan/w4d3-22-dec/site/cars/table) |
+| [W4 D4](w4d4-22-dec/README.md) | 22 Dec | Capstone: build. Sort the cars table by Listed date on both sides, self-reviewed against the Week 3 checklist; branch `capstone/sort-by-listed` | |
+| [W4 D5](w4d5-22-dec/README.md) | 22 Dec | Capstone: ship and retro. The review (2 blocking, 9 nits, 2 pushed back), the PR, a demo script, and how a merge reaches Pages (measured cache headers) | [PR #1](https://github.com/FarvaTalib/frontend-6-week-plan/pull/1) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 
