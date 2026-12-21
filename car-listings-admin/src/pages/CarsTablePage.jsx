@@ -19,7 +19,7 @@ function toSortOrder(sort, key) {
 }
 
 function CarsTablePage() {
-  const { t, dir, formatPrice, formatKm } = useLocale()
+  const { t, dir, formatPrice, formatKm, formatDate } = useLocale()
   const numberAlign = dir === 'rtl' ? 'left' : 'right'
   const { isAdmin } = useCurrentUser()
   const dispatch = useDispatch()
@@ -85,6 +85,7 @@ function CarsTablePage() {
       sortOrder: toSortOrder(sort, 'price'),
       render: (price) => formatPrice(price),
     },
+    { title: t('car.listed'), dataIndex: 'created_at', key: 'created_at', render: (createdAt) => formatDate(createdAt) },
     isAdmin && {
       title: t('table.actions'),
       key: 'actions',

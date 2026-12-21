@@ -36,6 +36,7 @@ function LocaleProvider({ children }) {
     const number = new Intl.NumberFormat(intl)
     const price = new Intl.NumberFormat(intl, { style: 'currency', currency: 'AED', maximumFractionDigits: 0 })
     const km = new Intl.NumberFormat(intl, { style: 'unit', unit: 'kilometer' })
+    const date = new Intl.DateTimeFormat(intl, { dateStyle: 'medium', timeZone: 'Asia/Dubai' })
     const lookup = (key) => messages[locale][key] ?? messages.en[key]
 
     function t(key, vars = {}) {
@@ -51,6 +52,7 @@ function LocaleProvider({ children }) {
       t,
       formatPrice: (n) => price.format(n),
       formatKm: (n) => km.format(n),
+      formatDate: (iso) => (iso ? date.format(new Date(iso)) : '—'),
     }
   }, [locale, dir, intl])
 

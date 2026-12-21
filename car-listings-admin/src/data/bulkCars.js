@@ -18,6 +18,10 @@ function seededRandom(seed) {
   }
 }
 
+export function listedAt(id) {
+  return new Date(Date.UTC(2026, 11, 15, 8) - id * 3_600_000).toISOString()
+}
+
 export function makeBulkCars(fromId, count) {
   const random = seededRandom(14)
   const pick = (list) => list[Math.floor(random() * list.length)]
@@ -36,6 +40,7 @@ export function makeBulkCars(fromId, count) {
       price: between(15, 400) * 500,
       location: pick(LOCATIONS),
       vin: `BULK${String(n).padStart(13, '0')}`,
+      created_at: listedAt(n),
     }
   })
 }

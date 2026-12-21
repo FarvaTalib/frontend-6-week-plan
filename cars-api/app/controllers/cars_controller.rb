@@ -1,5 +1,5 @@
 class CarsController < ApplicationController
-  FIELDS = %i[id title make body km price location vin].freeze
+  FIELDS = %i[id title make body km price location vin created_at].freeze
   SORTS = {
     "price-asc" => { price: :asc, id: :asc }, "price-desc" => { price: :desc, id: :asc },
     "km-asc" => { km: :asc, id: :asc }, "km-desc" => { km: :desc, id: :asc }

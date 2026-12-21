@@ -41,7 +41,7 @@ yarn dev
 | `PATCH /dealers/:id` | Update; body `{ "dealer": { name, city, email, phone, licence_number } }`. 200, or 422 with errors |
 | `DELETE /dealers/:id` | 204 No Content |
 
-Every car is rendered with the same fields: `id, title, make, body, km, price, location, vin` (`CarsController::FIELDS`). No timestamps leak out.
+Every car is rendered with the same fields: `id, title, make, body, km, price, location, vin, created_at` (`CarsController::FIELDS`). `created_at` was added on Week 4, Day 2 for the table's "Listed" column; `updated_at` stays private.
 
 Validation failures come back as **422** with one array of messages per field (added on Week 2, Day 4):
 

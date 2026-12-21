@@ -3,8 +3,10 @@
 The course app: Vite + React 19, linted with oxlint. Started on Week 1, Day 5 and built on day by day.
 
 ```bash
+nvm use       # Node 20, from .nvmrc (since Week 4, Day 1)
 yarn install
-yarn dev      # http://localhost:5173
+yarn dev      # http://localhost:5173, in-browser mock API
+yarn dev:api  # http://localhost:5173, against cars-api on :4000 (mode `api`, .env.api)
 yarn lint
 yarn test     # Vitest + Testing Library + MSW (since Week 3, Day 5)
 yarn build
@@ -14,7 +16,7 @@ yarn build
 
 The app loads cars through one axios instance in [`src/api/client.js`](src/api/client.js):
 
-- **`VITE_API_URL` set** (for example `http://localhost:4000` in `.env.development`; copy [`.env.example`](.env.example)): it calls the Rails API in [`../cars-api`](../cars-api/).
+- **`VITE_API_URL` set** (`yarn dev:api` loads it from the committed [`.env.api`](.env.api); a shell variable overrides it): it calls the Rails API in [`../cars-api`](../cars-api/).
 - **`VITE_API_URL` empty** (the GitHub Pages builds): an in-browser mock adapter ([`src/api/mockAdapter.js`](src/api/mockAdapter.js)) answers with the same JSON, so the published page still works. Add `?delay=3` or `?fail` to the page address to see the loading and error states.
 
 ## Routes (since Week 2, Day 4)

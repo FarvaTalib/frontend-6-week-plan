@@ -51,6 +51,10 @@ export function onSessionEnded(listener) {
   return () => sessionEndedListeners.delete(listener)
 }
 
+export function serverUnreachable(error) {
+  return Boolean(error.isAxiosError) && !error.response
+}
+
 export function refreshSession() {
   if (!refreshPromise) {
     const refreshToken = readRefreshToken()
@@ -82,8 +86,8 @@ api.interceptors.response.use(
     original._retry = true
     try {
       await refreshSession()
-    } catch {
-      endSession()
+    } catch (refreshError) {
+      if (!serverUnreachable(refreshError)) endSession()
       return Promise.reject(error)
     }
     return api(original)

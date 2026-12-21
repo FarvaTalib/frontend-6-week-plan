@@ -27,6 +27,8 @@ Course app: [`car-listings-admin/`](car-listings-admin/) (Vite + React), started
 | [W3 D3](w3d3-15-dec/README.md) | 15 Dec | Auth: sign-in, bearer tokens, refresh-on-401 with rotation, ProtectedRoute, 403 for viewers | [Open](https://farvatalib.github.io/frontend-6-week-plan/w3d3-15-dec/site/) |
 | [W3 D4](w3d4-15-dec/README.md) | 15 Dec | Performance: 5,000 cars, a 657 ms → 1.5 ms heart fix, error boundary, virtual scrolling measured | [Open](https://farvatalib.github.io/frontend-6-week-plan/w3d4-15-dec/site/cars/all) |
 | [W3 D5](w3d5-15-dec/README.md) | 15 Dec | Testing: Vitest + Testing Library + MSW, three component tests and the edit form's Rails 422 | |
+| [W4 D1](w4d1-18-dec/README.md) | 18 Dec | Run it locally: `.nvmrc`, an `api` mode, env precedence and CORS measured, a page map; a refresh bug that signed people out when Rails was down | |
+| [W4 D2](w4d2-20-dec/README.md) | 20 Dec | Trace a page end to end: a reviewed sequence diagram of `/cars/table`, and a "Listed" column added on both sides | [Open](https://farvatalib.github.io/frontend-6-week-plan/w4d2-20-dec/site/cars/table) |
 
 Pages built in a day's `site/` folder are published automatically by GitHub Pages at `https://farvatalib.github.io/frontend-6-week-plan/<day>/site/`.
 

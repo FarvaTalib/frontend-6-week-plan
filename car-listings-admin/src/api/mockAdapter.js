@@ -1,11 +1,11 @@
 import { AxiosError, CanceledError } from 'axios'
-import { makeBulkCars } from '../data/bulkCars.js'
+import { listedAt, makeBulkCars } from '../data/bulkCars.js'
 import { cars as seedCars } from '../data/cars.js'
 import { dealers as seedDealers } from '../data/dealers.js'
 
 const tables = {
   cars: {
-    rows: [...seedCars.map((car) => ({ ...car })), ...makeBulkCars(seedCars.length + 1, 5000 - seedCars.length)],
+    rows: [...seedCars.map((car) => ({ ...car, created_at: listedAt(car.id) })), ...makeBulkCars(seedCars.length + 1, 5000 - seedCars.length)],
     param: 'car',
     search: 'title',
     order: (a, b) => a.id - b.id,
@@ -161,7 +161,7 @@ export async function mockAdapter(config) {
   if (Object.keys(errors).length) fail(422, { errors })
 
   if (config.method === 'post' && !id) {
-    const row = { ...attributes, id: Math.max(...table.rows.map((r) => r.id)) + 1 }
+    const row = { ...attributes, id: Math.max(...table.rows.map((r) => r.id)) + 1, created_at: new Date().toISOString() }
     table.rows.push(row)
     return respond(201, row)
   }

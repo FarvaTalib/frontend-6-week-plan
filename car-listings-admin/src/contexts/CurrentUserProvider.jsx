@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, endSession, onSessionEnded, readRefreshToken, refreshSession, startSession } from '../api/client.js'
+import {
+  api,
+  endSession,
+  onSessionEnded,
+  readRefreshToken,
+  refreshSession,
+  serverUnreachable,
+  startSession,
+} from '../api/client.js'
 import { CurrentUserContext } from './CurrentUserContext.js'
 
 const SIGNED_OUT = { status: 'signedOut', user: null }
@@ -13,7 +21,7 @@ function CurrentUserProvider({ children }) {
     if (session.status !== 'restoring') return
     refreshSession()
       .then((data) => setSession({ status: 'signedIn', user: data.user }))
-      .catch(() => endSession())
+      .catch((error) => (serverUnreachable(error) ? setSession(SIGNED_OUT) : endSession()))
   }, [session.status])
 
   const signIn = useCallback(async (email, password) => {
