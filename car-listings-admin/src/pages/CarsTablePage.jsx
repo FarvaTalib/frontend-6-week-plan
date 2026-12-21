@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import { Link, useSearchParams } from 'react-router-dom'
 import { describeError } from '../api/client.js'
 import { subscribeToCarChanges } from '../api/live.js'
+import { BODIES } from '../carSchema.js'
 import QuickEditModal from '../components/QuickEditModal.jsx'
 import { useCarList } from '../hooks/useCarList.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
@@ -27,12 +28,13 @@ function CarsTablePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const make = searchParams.get('make') ?? ''
+  const body = searchParams.get('body') ?? ''
   const sort = searchParams.get('sort') ?? ''
   const page = Math.max(Number(searchParams.get('page')) || 1, 1)
   const requestedPerPage = Number(searchParams.get('per_page'))
   const perPage = PAGE_SIZES.includes(requestedPerPage) ? requestedPerPage : PER_PAGE
 
-  const { cars, status, error, total, makes, retry } = useCarList({ query, make, sort, page, perPage })
+  const { cars, status, error, total, makes, retry } = useCarList({ query, make, body, sort, page, perPage })
   const [editing, setEditing] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [live, setLive] = useState(false)
@@ -152,6 +154,18 @@ function CarsTablePage() {
             value={make || undefined}
             options={makes.map((name) => ({ label: name, value: name }))}
             onChange={(value) => updateParams({ make: value ?? '', page: 1 })}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="table-body">{t('cars.body')}</label>
+          <Select
+            id="table-body"
+            style={{ minWidth: 160 }}
+            allowClear
+            placeholder={t('cars.allBodies')}
+            value={body || undefined}
+            options={BODIES.map((name) => ({ label: name, value: name }))}
+            onChange={(value) => updateParams({ body: value ?? '', page: 1 })}
           />
         </div>
       </div>

@@ -9,11 +9,12 @@ class CarsController < ApplicationController
   before_action :require_admin!, only: %i[ create update destroy ]
   before_action :set_car, only: %i[ show update destroy ]
 
-  # GET /cars?q=toyota&make=Kia&sort=price-asc&page=2&per_page=5
+  # GET /cars?q=toyota&make=Kia&body=SUV&sort=price-asc&page=2&per_page=5
   def index
     @cars = Car.order(SORTS.fetch(params[:sort], :id))
     @cars = @cars.where("title LIKE ?", "%#{Car.sanitize_sql_like(params[:q])}%") if params[:q].present?
     @cars = @cars.where(make: params[:make]) if params[:make].present?
+    @cars = @cars.where(body: params[:body]) if params[:body].present?
 
     response.headers["Total-Count"] = @cars.count.to_s
     @cars = paginate(@cars) if params[:per_page].present?

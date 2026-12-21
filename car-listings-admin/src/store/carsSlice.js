@@ -4,7 +4,7 @@ import { api } from '../api/client.js'
 export const PER_PAGE = 5
 
 const initialState = {
-  filters: { q: '', make: '', sort: '' },
+  filters: { q: '', make: '', body: '', sort: '' },
   page: 1,
   perPage: PER_PAGE,
   items: [],

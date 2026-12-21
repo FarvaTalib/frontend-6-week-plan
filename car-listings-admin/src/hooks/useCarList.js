@@ -16,7 +16,7 @@ import {
 } from '../store/carsSlice.js'
 import { useDebounce } from './useDebounce.js'
 
-export function useCarList({ query, make, sort, page, perPage = PER_PAGE }) {
+export function useCarList({ query, make, body = '', sort, page, perPage = PER_PAGE }) {
   const dispatch = useDispatch()
   const debouncedQuery = useDebounce(query, 300)
   const cars = useSelector(selectCars)
@@ -32,12 +32,12 @@ export function useCarList({ query, make, sort, page, perPage = PER_PAGE }) {
   }, [dispatch])
 
   useEffect(() => {
-    dispatch(listParamsChanged({ filters: { q: debouncedQuery, make, sort }, page, perPage }))
+    dispatch(listParamsChanged({ filters: { q: debouncedQuery, make, body, sort }, page, perPage }))
     const request = dispatch(fetchCars())
     return () => request.abort()
-  }, [dispatch, debouncedQuery, make, sort, page, perPage])
+  }, [dispatch, debouncedQuery, make, body, sort, page, perPage])
 
-  const isCurrent = query === debouncedQuery && loadedSearch === toListSearch({ q: query, make, sort }, page, perPage)
+  const isCurrent = query === debouncedQuery && loadedSearch === toListSearch({ q: query, make, body, sort }, page, perPage)
   const listStatus = isCurrent && status !== 'idle' ? status : 'loading'
 
   return { cars, status: listStatus, error, total, pageCount, makes, retry: () => dispatch(fetchCars()) }
